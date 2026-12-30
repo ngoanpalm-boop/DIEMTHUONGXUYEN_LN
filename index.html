@@ -17,11 +17,13 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--a);border-color
 table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
 th,td{border:1px solid var(--l);padding:7px;text-align:left;vertical-align:top}
 td input{width:100%;min-width:90px;padding:4px 6px}.name{min-width:160px}small,#st{color:var(--m)}
-.go{background:#1668dc;border-color:#1668dc;color:#fff;font-weight:700;margin:4px 6px 0 0;padding:6px 16px}
+.go{background:#1668dc;border-color:#1668dc;color:#fff;font-weight:700;padding:6px 16px}
+.cong,.tru{border:0;color:#fff;font-size:22px;font-weight:700;width:48px;height:40px;padding:0;margin:4px 8px 0 0}
+.cong{background:#1668dc}.tru{background:#d92d20}
 </style></head><body>
 <header><h1>Sổ điểm thường xuyên</h1><div class="row" id="cls"></div><div class="row" id="sem" style="margin:0"></div></header>
 <main>
-<div class="row">Nút xanh cộng vào cột: <span class="row" id="col" style="margin:0"></span></div>
+<div class="row">Nút + cộng vào cột: <span class="row" id="col" style="margin:0"></span></div>
 <div class="row"><input id="q" placeholder="Tìm học sinh"><button id="copy">Sao chép bảng (dán vào Excel)</button><span id="st" role="status">Đang tải…</span></div>
 <div class="wrap"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>TX1</th><th>TX2</th><th>TX3</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <p><small>Mỗi cột TX = tổng điểm các bài làm + số gạch phát biểu × 0,2 (tối đa 10). Ví dụ ô bài làm: 3,5 + 4</small></p>
@@ -53,8 +55,8 @@ function draw(){const L=data[c],q=$('q').value.toLowerCase();if(!L)return;
    return el('td',{},e,info)});
   const bump=d=>{const x=s.k[k][tx];x.c=Math.max(0,x.c+d);ups[tx]();save()};
   const name=el('td',{className:'name'},el('div',{textContent:s.n}),
-   el('button',{className:'go',textContent:'+0,2',onclick:()=>bump(1)}),
-   el('button',{textContent:'−',onclick:()=>bump(-1)}));
+   el('button',{className:'cong',textContent:'+',title:'Cộng phát biểu',onclick:()=>bump(1)}),
+   el('button',{className:'tru',textContent:'−',title:'Bớt một gạch',onclick:()=>bump(-1)}));
   const del=el('button',{textContent:armed===s?'Xác nhận xoá':'Xoá',onclick:()=>{if(armed===s){L.splice(L.indexOf(s),1);armed=null;save()}else armed=s;draw()}});
   return el('tr',{},el('td',{textContent:i+1}),name,...cells,el('td',{},del))}));
  if(!L.length)$('tb').append(el('tr',{},el('td',{colSpan:6,textContent:'Lớp chưa có học sinh. Nhập thông tin vào bảng bên dưới.'})))}
