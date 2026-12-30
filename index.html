@@ -1,363 +1,1174 @@
 
+<!doctype html>
+<html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F2B98F">
+<title>Sổ điểm thường xuyên - THPT Lâm Nghiệp</title>
 
-  <meta name="theme-color" content="#F2B98F">
-  <meta name="description" content="Sổ điểm thường xuyên - Trường THPT Lâm Nghiệp, Đồng Nai">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23A9C8E8'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='%23294B6D'%3ES%3C/text%3E%3C/svg%3E">
 
-  <title>Sổ điểm thường xuyên - THPT Lâm Nghiệp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- FAVICON CHỮ S XANH DƯƠNG PASTEL -->
-  <link
-    rel="icon"
-    type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23A9C8E8'/%3E%3Ctext x='50' y='68' font-size='55' font-weight='bold' text-anchor='middle' fill='%23294B6D'%3ES%3C/text%3E%3C/svg%3E"
-  >
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 
-  <!-- FONT CHỮ -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  >
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f8f7f3;
+  --s: #ffffff;
+  --t: #26352d;
+  --m: #718078;
+  --l: #e7e5dc;
 
-  <!-- GIAO DIỆN WEBSITE -->
-  <style>
-    :root {
-      color-scheme: light;
+  --b: #F2B98F;
+  --title: #354F38;
+  --school: #718B70;
 
-      --bg: #f8f7f3;
-      --s: #ffffff;
-      --t: #26352d;
-      --m: #718078;
-      --l: #e7e5dc;
+  --class: #A9C8E8;
+  --class-text: #294B6D;
+  --class-hover: #91B6DC;
+  --class-active: #E5F0FA;
 
-      --b: #F2B98F;
-      --class: #A9C8E8;
-      --semester: #F8D9A8;
+  --semester: #F8D9A8;
+  --semester-text: #60420A;
 
-      --score-bg: #E1F1E5;
-      --score-text: #397B58;
-    }
+  --score-bg: #E1F1E5;
+  --score-text: #397B58;
+}
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        color-scheme: dark;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #171b18;
+    --s: #222a25;
+    --t: #edf2ed;
+    --m: #a9b5ad;
+    --l: #39443d;
 
-        --bg: #171b18;
-        --s: #222a25;
-        --t: #edf2ed;
-        --m: #a9b5ad;
-        --l: #39443d;
+    --b: #B97850;
+    --title: #E1EBD9;
+    --school: #C0D1B8;
 
-        --b: #B97850;
-        --class: #719BC5;
-        --semester: #D5AD76;
+    --class: #719BC5;
+    --class-text: #ffffff;
+    --class-hover: #86ACD0;
+    --class-active: #36516A;
 
-        --score-bg: #294536;
-        --score-text: #A9DDB9;
-      }
-    }
+    --semester: #D5AD76;
+    --semester-text: #302313;
 
-    * {
-      box-sizing: border-box;
-    }
+    --score-bg: #294536;
+    --score-text: #A9DDB9;
+  }
+}
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--t);
-      font: 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    /* HEADER */
-    header {
-      background: var(--b);
-      color: #354F38;
-      padding: 16px 22px 14px;
-      position: relative;
-    }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--t);
+  font: 15px/1.5 "Be Vietnam Pro", system-ui, sans-serif;
+}
 
-    .header-title {
-      text-align: center;
-      margin-bottom: 18px;
-    }
+/* HEADER */
+header {
+  position: relative;
+  background: var(--b);
+  padding: 16px 22px 14px;
+}
 
-    /* TIÊU ĐỀ XANH RÊU ĐẬM */
-    .header-title h1 {
-      margin: 0;
-      font-size: 25px;
-      font-weight: 800;
-      letter-spacing: 1px;
-      color: #354F38;
-    }
+/* TIÊU ĐỀ */
+.header-title {
+  text-align: center;
+  margin-bottom: 18px;
+}
 
-    /* TÊN TRƯỜNG XANH RÊU NHẠT */
-    .header-title p {
-      margin: 3px 0 0;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: .5px;
-      color: #718B70;
-    }
+.header-title h1 {
+  margin: 0;
+  color: var(--title);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
 
-    /* KHU VỰC NÚT */
-    .header-bottom {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 9px;
-    }
+.header-title p {
+  margin: 3px 0 0;
+  color: var(--school);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
 
-    .class-buttons,
-    .semester-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      align-items: center;
-    }
+/* NÚT LỚP VÀ HỌC KÌ */
+.header-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
 
-    /* NÚT LỚP XANH DƯƠNG PASTEL */
-    .class-buttons button {
-      background: var(--class);
-      color: #294B6D;
-      border: 1px solid #91B6DC;
-      border-radius: 7px;
-      padding: 7px 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background .2s ease;
-    }
+.class-buttons,
+.semester-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
 
-    .class-buttons button:hover {
-      background: #91B6DC;
-    }
+/* NÚT LỚP */
+.class-buttons button {
+  background: var(--class);
+  color: var(--class-text);
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
 
-    .class-buttons button[aria-pressed="true"] {
-      background: #E5F0FA;
-      color: #315B83;
-      border-color: #FFFFFF;
-      font-weight: 800;
-    }
+.class-buttons button:hover {
+  background: var(--class-hover);
+}
 
-    /* NÚT HỌC KÌ */
-    .semester-buttons button {
-      background: var(--semester);
-      color: #60420A;
-      border: 1px solid rgba(255,255,255,.5);
-      border-radius: 6px;
-      padding: 6px 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+.class-buttons button[aria-pressed="true"] {
+  background: var(--class-active);
+  color: #294B6D;
+  border-color: #ffffff;
+  font-weight: 800;
+}
 
-    .semester-buttons button[aria-pressed="true"] {
-      background: #FFF3C9;
-      color: #60420A;
-      border: 2px solid #FFFFFF;
-    }
+/* NÚT HỌC KÌ */
+.semester-buttons button {
+  background: var(--semester);
+  color: var(--semester-text);
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 6px;
+  padding: 6px 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: .2s;
+}
 
-    /* ĐĂNG XUẤT */
-    .logout {
-      position: absolute;
-      top: 18px;
-      right: 22px;
-      background: #FFF8F1;
-      color: #805237;
-      border: 1px solid #E8C5A9;
-      border-radius: 7px;
-      padding: 8px 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+.semester-buttons button:hover {
+  filter: brightness(1.05);
+}
 
-    .logout:hover {
-      background: #FFFFFF;
-    }
+.semester-buttons button[aria-pressed="true"] {
+  background: #fff3c9;
+  color: #60420A;
+  border: 2px solid #ffffff;
+}
 
-    /* NỘI DUNG */
-    main {
-      padding: 16px;
-    }
+/* ĐĂNG XUẤT */
+.logout {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  background: #FFF8F1;
+  color: #805237;
+  border: 1px solid #E8C5A9;
+  border-radius: 7px;
+  padding: 8px 15px;
+  font-weight: 700;
+}
 
-    h2 {
-      font-size: 1.15rem;
-      margin-bottom: 10px;
-    }
+.logout:hover {
+  background: #ffffff;
+}
 
-    button,
-    input {
-      font: inherit;
-      color: var(--t);
-      background: var(--s);
-      border: 1px solid var(--l);
-      border-radius: 6px;
-      padding: 5px 10px;
-    }
+/* NỘI DUNG */
+main {
+  padding: 16px;
+}
 
-    button {
-      cursor: pointer;
-    }
+h2 {
+  font-size: 1.15rem;
+  margin: 20px 0 10px;
+}
 
-    /* CHỌN TX */
-    #col button {
-      background: #E4EAF0;
-      color: #34495E;
-      border: 1px solid #CBD5DF;
-      border-radius: 6px;
-    }
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
 
-    #col button[aria-pressed="true"] {
-      background: #DCEAF7;
-      color: #245F91;
-      border-color: #245F91;
-      font-weight: 800;
-    }
+button,
+input {
+  font: inherit;
+  color: var(--t);
+  background: var(--s);
+  border: 1px solid var(--l);
+  border-radius: 6px;
+  padding: 5px 10px;
+}
 
-    /* BẢNG ĐIỂM */
-    .wrap {
-      overflow-x: auto;
-      background: var(--s);
-      border: 1px solid var(--l);
-      border-radius: 9px;
-    }
+button {
+  cursor: pointer;
+}
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14px;
-    }
+/* CHỌN CỘT TX */
+#col button {
+  background: #e4eaf0;
+  color: #34495e;
+  border: 1px solid #cbd5df;
+  border-radius: 6px;
+}
 
-    th,
-    td {
-      border: 1px solid var(--l);
-      padding: 7px;
-      text-align: left;
-    }
+#col button[aria-pressed="true"] {
+  background: #dceaf7;
+  color: #245f91;
+  border-color: #245f91;
+  font-weight: 800;
+}
 
-    th {
-      background: var(--bg);
-      font-weight: 700;
-    }
+/* BẢNG ĐIỂM */
+.wrap {
+  overflow-x: auto;
+  background: var(--s);
+  border: 1px solid var(--l);
+  border-radius: 9px;
+}
 
-    /* TÊN HỌC SINH */
-    .name {
-      min-width: 160px;
-    }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
 
-    .name div {
-      font-size: 15.5px;
-      font-weight: 700;
-    }
+th,
+td {
+  border: 1px solid var(--l);
+  padding: 7px;
+  text-align: left;
+  vertical-align: middle;
+}
 
-    /* NÚT CỘNG TRỪ */
-    .cong,
-    .tru {
-      border: 0;
-      color: #FFFFFF;
-      font-size: 16px;
-      font-weight: 800;
-      width: 32px;
-      height: 32px;
-      border-radius: 6px;
-      line-height: 28px;
-      padding: 0;
-      cursor: pointer;
-    }
+th {
+  background: var(--bg);
+  font-weight: 700;
+}
 
-    .cong {
-      background: #1668DC;
-    }
+td input {
+  width: 100%;
+  min-width: 90px;
+  padding: 4px 6px;
+}
 
-    .tru {
-      background: #D92D20;
-    }
+.name {
+  min-width: 160px;
+}
 
-    .cong:hover {
-      background: #1256B8;
-    }
+.name div {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
 
-    .tru:hover {
-      background: #B42318;
-    }
+/* NÚT CỘNG TRỪ */
+.cong,
+.tru {
+  border: 0;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  line-height: 28px;
+  padding: 0;
+  margin: 3px 5px 0 0;
+}
 
-    /* ĐIỂM SỐ */
-    .score {
-      display: block;
-      text-align: center;
-      font-weight: 800;
-      font-size: 14px;
-      margin-top: 5px;
-      color: var(--score-text);
-      background: var(--score-bg);
-      border-radius: 5px;
-      padding: 3px 5px;
-    }
+.cong {
+  background: #1668dc;
+}
 
-    /* NÚT LƯU */
-    .go {
-      background: #1668DC;
-      color: #FFFFFF;
-      border-color: #1668DC;
-      border-radius: 6px;
-      padding: 6px 16px;
-      font-weight: 700;
-    }
+.tru {
+  background: #d92d20;
+}
 
-    .go:hover {
-      background: #1256B8;
-    }
+.cong:hover {
+  background: #1256b8;
+}
 
-    small,
-    #st {
-      color: var(--m);
-    }
+.tru:hover {
+  background: #b42318;
+}
 
-    /* ĐIỆN THOẠI */
-    @media (max-width: 600px) {
-      header {
-        padding: 13px;
-      }
+/* ĐIỂM TX */
+.score {
+  display: block;
+  text-align: center;
+  font-weight: 800;
+  font-size: 14px;
+  margin-top: 5px;
+  color: var(--score-text);
+  background: var(--score-bg);
+  border-radius: 5px;
+  padding: 3px 5px;
+}
 
-      .header-title {
-        padding-top: 30px;
-        margin-bottom: 15px;
-      }
+/* NÚT LƯU */
+.go {
+  background: #1668dc;
+  color: #ffffff;
+  border-color: #1668dc;
+  border-radius: 6px;
+  padding: 6px 16px;
+  font-weight: 700;
+}
 
-      .header-title h1 {
-        font-size: 20px;
-      }
+.go:hover {
+  background: #1256b8;
+}
 
-      .header-title p {
-        font-size: 12px;
-      }
+small,
+#st {
+  color: var(--m);
+}
 
-      .logout {
-        top: 12px;
-        right: 12px;
-        font-size: 12px;
-        padding: 6px 9px;
-      }
+#q {
+  min-width: 180px;
+}
 
-      .class-buttons button,
-      .semester-buttons button {
-        padding: 6px 10px;
-        font-size: 13px;
-      }
+/* ĐĂNG NHẬP */
+.login-box {
+  padding: 24px 16px;
+  max-width: 420px;
+  margin: 35px auto;
+  background: var(--s);
+  border: 1px solid var(--l);
+  border-radius: 12px;
+  box-shadow: 0 3px 14px rgba(0,0,0,.05);
+}
 
-      main {
-        padding: 10px;
-      }
+.login-box h2 {
+  margin-top: 0;
+  color: var(--title);
+  text-align: center;
+}
 
-      .wrap {
-        overflow-x: auto;
-      }
+.login-box input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px;
+}
 
-      table {
-        min-width: 650px;
-      }
-    }
-  </style>
+.login-box button {
+  width: 100%;
+  padding: 10px;
+  background: #1668dc;
+  color: white;
+  border: none;
+  font-weight: 700;
+}
+
+.login-box p {
+  font-size: 13px;
+}
+
+/* ĐIỆN THOẠI */
+@media (max-width: 600px) {
+  header {
+    padding: 13px;
+  }
+
+  .header-title {
+    padding-top: 35px;
+    margin-bottom: 15px;
+  }
+
+  .header-title h1 {
+    font-size: 20px;
+  }
+
+  .header-title p {
+    font-size: 12px;
+  }
+
+  .logout {
+    top: 12px;
+    right: 12px;
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+
+  .class-buttons button,
+  .semester-buttons button {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  main {
+    padding: 10px;
+  }
+
+  table {
+    min-width: 650px;
+  }
+
+  .row {
+    gap: 6px;
+  }
+}
+</style>
 </head>
+
+<body>
+
+<header>
+  <button id="logout" class="logout" hidden>Đăng xuất ↗</button>
+
+  <div class="header-title">
+    <h1>SỔ ĐIỂM THƯỜNG XUYÊN</h1>
+    <p>TRƯỜNG THPT LÂM NGHIỆP – ĐỒNG NAI</p>
+  </div>
+
+  <div class="header-bottom">
+    <div class="class-buttons" id="cls"></div>
+    <div class="semester-buttons" id="sem"></div>
+  </div>
+</header>
+
+<main hidden>
+
+  <div class="row">
+    <strong>Nút + cộng vào cột:</strong>
+    <span class="row" id="col" style="margin:0"></span>
+  </div>
+
+  <div class="row">
+    <input id="q" placeholder="Tìm học sinh">
+    <button id="copy">Sao chép bảng (dán vào Excel)</button>
+    <span id="st" role="status">Đang tải...</span>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Họ và tên</th>
+          <th>TX1</th>
+          <th>TX2</th>
+          <th>TX3</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+
+  <p>
+    <small>
+      Mỗi cột TX = tổng điểm các bài làm + số lượt phát biểu × 0,2
+      (tối đa 10). Ví dụ ô bài làm: 3,5 + 4.
+    </small>
+  </p>
+
+  <h2>Nhập thông tin học sinh</h2>
+
+  <p class="row">
+    <label for="img">Đọc từ ảnh danh sách lớp:</label>
+    <input type="file" id="img" accept="image/*">
+    <span id="ocr" role="status"></span>
+  </p>
+
+  <div class="wrap">
+    <table style="min-width:320px">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Họ và tên</th>
+        </tr>
+      </thead>
+      <tbody id="nb"></tbody>
+    </table>
+  </div>
+
+  <p class="row">
+    <button id="more">Thêm dòng</button>
+    <button id="addb" class="go">Lưu học sinh vào lớp đang chọn</button>
+  </p>
+
+</main>
+
+<script>
+"use strict";
+
+/* CẤU HÌNH */
+const CL = [
+  '10A3',
+  '10A5',
+  '10A8',
+  '11A3',
+  '11A7',
+  '11A8',
+  '11A9'
+];
+
+const SUPABASE_URL =
+  'https://cusayptxnvktnovagbrq.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
+
+const $ = id => document.getElementById(id);
+
+const el = (tag, props = {}, ...children) => {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+};
+
+let c = CL[0];
+let k = 0;
+let tx = 0;
+let db = null;
+let userId = null;
+let armed = null;
+
+const data = {};
+const timers = {};
+
+/* XỬ LÝ ĐIỂM */
+const fmt = n =>
+  n == null
+    ? '–'
+    : (Math.round(n * 100) / 100)
+        .toString()
+        .replace('.', ',');
+
+const col = x => {
+  const v = (x.d.match(/\d+([.,]\d+)?/g) || [])
+    .map(s => Number(s.replace(',', '.')));
+
+  return v.length || x.c
+    ? Math.min(10, v.reduce((a, b) => a + b, 0) + x.c * 0.2)
+    : null;
+};
+
+const blank = () =>
+  [0, 1].map(() =>
+    [0, 1, 2].map(() => ({
+      d: '',
+      c: 0
+    }))
+  );
+
+/* THÔNG BÁO */
+function say(message) {
+  $('st').textContent = message;
+}
+
+/* LƯU DỮ LIỆU */
+function save() {
+  if (!db || !userId || !data[c]) return;
+
+  const n = c;
+  say('Đang lưu...');
+
+  const t = timers[n] || (timers[n] = {
+    q: Promise.resolve(),
+    h: null
+  });
+
+  clearTimeout(t.h);
+
+  t.h = setTimeout(() => {
+    t.q = t.q
+      .catch(() => {})
+      .then(() => db.set(n, data[n]))
+      .then(
+        () => {
+          if (c === n) say('Đã lưu');
+        },
+        error => {
+          console.error('Lỗi lưu dữ liệu:', error);
+          if (c === n) say('Chưa lưu được. Kiểm tra kết nối rồi thử lại.');
+        }
+      );
+  }, 600);
+}
+
+/* TẢI DỮ LIỆU LỚP */
+async function load(n) {
+  if (!db) return;
+
+  if (data[n]) {
+    draw();
+    return;
+  }
+
+  $('tb').replaceChildren();
+  say('Đang tải dữ liệu lớp ' + n + '...');
+
+  try {
+    data[n] = await db.get(n);
+
+    if (!Array.isArray(data[n])) {
+      data[n] = [];
+    }
+
+    if (n === c) {
+      draw();
+      say('Đã tải dữ liệu lớp ' + n);
+    }
+  } catch (error) {
+    console.error('Lỗi tải dữ liệu:', error);
+    if (n === c) {
+      say('Không tải được dữ liệu. Kiểm tra kết nối Supabase.');
+    }
+  }
+}
+
+/* HIỂN THỊ BẢNG ĐIỂM */
+function draw() {
+  const L = data[c];
+  const q = $('q').value.trim().toLowerCase();
+
+  if (!L) return;
+
+  $('tb').replaceChildren();
+
+  L.forEach((s, i) => {
+    if (!String(s.n || '').toLowerCase().includes(q)) return;
+
+    const ups = [];
+
+    const cells = s.k[k].slice(0, 3).map((x, j) => {
+      const info = el('small', {
+        className: 'score'
+      });
+
+      const up = () => {
+        info.textContent = fmt(col(x));
+      };
+
+      ups[j] = up;
+      up();
+
+      const e = el('input', {
+        value: x.d,
+        'aria-label': s.n + ' TX' + (j + 1)
+      });
+
+      e.addEventListener('input', () => {
+        x.d = e.value;
+        up();
+        save();
+      });
+
+      return el('td', {}, e, info);
+    });
+
+    /* CỘNG / TRỪ LƯỢT PHÁT BIỂU */
+    const bump = d => {
+      const x = s.k[k][tx];
+
+      x.c = Math.max(0, x.c + d);
+
+      if (ups[tx]) ups[tx]();
+
+      save();
+    };
+
+    const name = el(
+      'td',
+      { className: 'name' },
+      el('div', { textContent: s.n }),
+      el('button', {
+        className: 'cong',
+        textContent: '+',
+        title: 'Cộng phát biểu',
+        onclick: () => bump(1)
+      }),
+      el('button', {
+        className: 'tru',
+        textContent: '−',
+        title: 'Bớt một lượt phát biểu',
+        onclick: () => bump(-1)
+      })
+    );
+
+    /* XÓA HỌC SINH */
+    const del = el('button', {
+      textContent: armed === s ? 'Xác nhận xóa' : 'Xóa',
+      onclick: () => {
+        if (armed === s) {
+          L.splice(L.indexOf(s), 1);
+          armed = null;
+          draw();
+          save();
+        } else {
+          armed = s;
+          draw();
+        }
+      }
+    });
+
+    $('tb').append(
+      el(
+        'tr',
+        {},
+        el('td', { textContent: i + 1 }),
+        name,
+        ...cells,
+        el('td', {}, del)
+      )
+    );
+  });
+
+  if (!L.length) {
+    $('tb').append(
+      el(
+        'tr',
+        {},
+        el('td', {
+          colSpan: 6,
+          textContent: 'Lớp chưa có học sinh. Nhập thông tin vào bảng bên dưới.'
+        })
+      )
+    );
+  }
+}
+
+/* CÁC NÚT ĐIỀU HƯỚNG */
+function tabs() {
+  const mk = (box, names, current, pick) => {
+    $(box).replaceChildren(
+      ...names.map((name, i) => {
+        const b = el('button', {
+          textContent: name,
+          onclick: () => {
+            pick(i);
+            armed = null;
+            tabs();
+            load(c);
+          }
+        });
+
+        b.setAttribute('aria-pressed', String(i === current));
+
+        return b;
+      })
+    );
+  };
+
+  mk('cls', CL, CL.indexOf(c), i => c = CL[i]);
+
+  mk(
+    'sem',
+    ['HỌC KÌ I', 'HỌC KÌ II'],
+    k,
+    i => k = i
+  );
+
+  mk(
+    'col',
+    ['TX1', 'TX2', 'TX3'],
+    tx,
+    i => tx = i
+  );
+}
+
+$('q').oninput = draw;
+
+/* NHẬP DANH SÁCH HỌC SINH */
+const nb = $('nb');
+
+function addRow(value = '') {
+  const tr = el('tr');
+
+  const input = el('input', {
+    value,
+    'aria-label': 'Họ và tên'
+  });
+
+  input.onpaste = event => {
+    const text = event.clipboardData
+      .getData('text')
+      .replace(/\r/g, '')
+      .replace(/\n+$/, '');
+
+    if (!/[\t\n]/.test(text)) return;
+
+    event.preventDefault();
+
+    const start = [...nb.rows].indexOf(tr);
+    const lines = text.split('\n');
+
+    lines.forEach((line, r) => {
+      while (nb.rows.length <= start + r) {
+        addRow();
+      }
+
+      nb.rows[start + r]
+        .querySelector('input').value =
+        line
+          .split('\t')
+          .map(x => x.trim())
+          .filter(x => x && !/\d/.test(x))
+          .join(' ');
+    });
+  };
+
+  tr.append(
+    el('td', { textContent: nb.rows.length + 1 }),
+    el('td', {}, input)
+  );
+
+  nb.append(tr);
+}
+
+const typed = () =>
+  [...nb.querySelectorAll('input')]
+    .map(e => e.value.trim())
+    .filter(Boolean);
+
+const reset = () => {
+  nb.replaceChildren();
+
+  for (let i = 0; i < 5; i++) {
+    addRow();
+  }
+};
+
+reset();
+
+$('more').onclick = () => addRow();
+
+/* LƯU HỌC SINH */
+$('addb').onclick = () => {
+  const L = data[c];
+
+  if (!L) return;
+
+  const names = typed();
+
+  if (!names.length) {
+    say('Hãy nhập họ tên học sinh');
+    return;
+  }
+
+  names.forEach(name => {
+    L.push({
+      n: name,
+      k: blank()
+    });
+  });
+
+  reset();
+  draw();
+  save();
+};
+
+/* ĐỌC TÊN TỪ ẢNH */
+function parseLine(line) {
+  const t = line
+    .normalize('NFC')
+    .replace(/[|\[\]{}()_=:;,.—–"'*]+/g, ' ')
+    .trim()
+    .split(/\s+/);
+
+  if (
+    /họ và tên|danh sách|trường|giáo viên|cộng ho|độc lập|năm học|mã h/i
+      .test(t.join(' '))
+  ) return null;
+
+  let name = [];
+
+  for (const w of t) {
+    if (/^\p{Lu}\p{L}*$/u.test(w)) {
+      name.push(w);
+    } else if (name.length > 1) {
+      break;
+    } else {
+      name = [];
+    }
+  }
+
+  const n = name.length;
+
+  if (
+    n > 2 &&
+    (
+      name[n - 1] === 'Nữ' ||
+      (name[n - 1] === 'Nam' && name[n - 2] === 'Nam')
+    )
+  ) {
+    name.pop();
+  }
+
+  return name.length > 1 ? name.join(' ') : null;
+}
+
+$('img').onchange = async () => {
+  const file = $('img').files[0];
+
+  if (!file) return;
+
+  const note = $('ocr');
+  let worker;
+
+  try {
+    note.textContent = 'Đang đọc ảnh, lần đầu có thể mất khoảng một phút...';
+
+    worker = await Tesseract.createWorker('vie');
+
+    const { data: result } = await worker.recognize(file);
+
+    const found = result.text
+      .split('\n')
+      .map(parseLine)
+      .filter(Boolean);
+
+    if (!found.length) {
+      note.textContent =
+        'Không đọc được tên nào. Hãy dùng ảnh rõ, thẳng và cắt sát bảng.';
+      return;
+    }
+
+    const kept = typed();
+
+    nb.replaceChildren();
+
+    [...kept, ...found].forEach(name => addRow(name));
+
+    note.textContent =
+      'Đã điền ' + found.length +
+      ' học sinh. Hãy kiểm tra lại trước khi bấm Lưu.';
+  } catch (error) {
+    console.error('Lỗi OCR:', error);
+
+    note.textContent =
+      'Không đọc được ảnh. Kiểm tra mạng rồi chọn lại.';
+  } finally {
+    if (worker) await worker.terminate();
+
+    $('img').value = '';
+  }
+};
+
+/* SAO CHÉP BẢNG ĐIỂM */
+$('copy').onclick = async () => {
+  const L = data[c];
+
+  if (!L) return;
+
+  const text = [
+    'STT\tHọ và tên\tTX1\tTX2\tTX3',
+
+    ...L.map((s, i) => [
+      i + 1,
+      s.n,
+      ...s.k[k].slice(0, 3).map(x =>
+        col(x) == null ? '' : fmt(col(x))
+      )
+    ].join('\t'))
+  ].join('\n');
+
+  try {
+    await navigator.clipboard.writeText(text);
+    say('Đã sao chép bảng');
+  } catch (error) {
+    console.error(error);
+    say('Trình duyệt không cho phép sao chép');
+  }
+};
+
+/* SUPABASE VÀ ĐĂNG NHẬP */
+const main = document.querySelector('main');
+const logout = $('logout');
+
+(async () => {
+  tabs();
+
+  main.hidden = true;
+
+  const box = el('div', {
+    className: 'login-box'
+  });
+
+  box.append(
+    el('h2', {
+      textContent: 'ĐĂNG NHẬP SỔ ĐIỂM'
+    })
+  );
+
+  main.before(box);
+
+  if (!window.supabase) {
+    box.append(
+      el('p', {
+        textContent: 'Không tải được thư viện Supabase. Hãy kiểm tra kết nối mạng.'
+      })
+    );
+    return;
+  }
+
+  const sb = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  /* GIAO DIỆN SAU ĐĂNG NHẬP */
+  const start = session => {
+    userId = session.user.id;
+
+    box.remove();
+    main.hidden = false;
+    logout.hidden = false;
+
+    db = {
+      get: async lop => {
+        const { data: result, error } = await sb
+          .from('so_diem')
+          .select('students')
+          .eq('user_id', userId)
+          .eq('lop', lop)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        return result ? result.students : [];
+      },
+
+      set: async (lop, students) => {
+        const { error } = await sb
+          .from('so_diem')
+          .upsert(
+            {
+              user_id: userId,
+              lop,
+              students
+            },
+            {
+              onConflict: 'user_id,lop'
+            }
+          );
+
+        if (error) throw error;
+      }
+    };
+
+    load(c);
+  };
+
+  /* ĐĂNG XUẤT */
+  logout.onclick = async () => {
+    logout.disabled = true;
+
+    const { error } = await sb.auth.signOut();
+
+    if (error) {
+      console.error(error);
+      logout.disabled = false;
+      alert('Không thể đăng xuất. Hãy thử lại.');
+      return;
+    }
+
+    location.reload();
+  };
+
+  /* KIỂM TRA PHIÊN ĐĂNG NHẬP */
+  try {
+    const {
+      data: { session },
+      error
+    } = await sb.auth.getSession();
+
+    if (error) throw error;
+
+    if (session) {
+      start(session);
+      return;
+    }
+  } catch (error) {
+    console.error('Lỗi kiểm tra đăng nhập:', error);
+
+    box.append(
+      el('p', {
+        textContent: 'Không thể kết nối Supabase. Hãy tải lại trang.'
+      })
+    );
+
+    return;
+  }
+
+  /* FORM ĐĂNG NHẬP */
+  const email = el('input', {
+    type: 'email',
+    placeholder: 'Email',
+    autocomplete: 'username'
+  });
+
+  const password = el('input', {
+    type: 'password',
+    placeholder: 'Mật khẩu',
+    autocomplete: 'current-password'
+  });
+
+  const message = el('p', {
+    role: 'status'
+  });
+
+  const login = async () => {
+    if (!email.value.trim() || !password.value) {
+      message.textContent = 'Vui lòng nhập email và mật khẩu.';
+      return;
+    }
+
+    message.textContent = 'Đang đăng nhập...';
+
+    const { data: result, error } = await sb.auth
+      .signInWithPassword({
+        email: email.value.trim(),
+        password: password.value
+      });
+
+    if (error) {
+      message.textContent =
+        'Đăng nhập không được: ' + error.message;
+      return;
+    }
+
+    start(result.session);
+  };
+
+  const loginButton = el('button', {
+    textContent: 'Đăng nhập',
+    onclick: login
+  });
+
+  password.onkeydown = event => {
+    if (event.key === 'Enter') login();
+  };
+
+  email.onkeydown = event => {
+    if (event.key === 'Enter') password.focus();
+  };
+
+  box.append(
+    email,
+    password,
+    loginButton,
+    message
+  );
+
+})();
+</script>
+
+</body>
+</html>
