@@ -1,117 +1,775 @@
+
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sổ điểm lớp học</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+
 <style>
-:root{color-scheme:light;--bg:#f3f6f4;--s:#fff;--t:#16241f;--m:#5a6b64;--l:#d3ddd8;--b:#1f5c46;--a:#f2c94c}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101a16;--s:#18251f;--t:#e6efea;--m:#9db0a7;--l:#2e4038;--b:#2b7a5d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
-header{background:var(--b);color:#fff;padding:16px}h1{margin:0 0 10px;font-size:1.5rem}
-main{padding:16px}h2{font-size:1.15rem;margin:20px 0 8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-button,input{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:6px;padding:5px 10px}
-button{cursor:pointer}button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#16241f;font-weight:700}
-.wrap{overflow-x:auto;background:var(--s);border:1px solid var(--l);border-radius:8px}
-table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
-th,td{border:1px solid var(--l);padding:7px;text-align:left;vertical-align:top}
-td input{width:100%;min-width:90px;padding:4px 6px}.name{min-width:160px}small,#st{color:var(--m)}
-.go{background:#1668dc;border-color:#1668dc;color:#fff;font-weight:700;padding:6px 16px}
-.cong,.tru{border:0;color:#fff;font-size:22px;font-weight:700;width:48px;height:40px;padding:0;margin:4px 8px 0 0}
-.cong{background:#1668dc}.tru{background:#d92d20}
-</style></head><body>
-<header><h1>Sổ điểm thường xuyên</h1><div class="row" id="cls"></div><div class="row" id="sem" style="margin:0"></div></header>
+:root {
+  color-scheme: light;
+  --bg:#f3f6f4;
+  --s:#fff;
+  --t:#16241f;
+  --m:#5a6b64;
+  --l:#d3ddd8;
+  --b:#1f5c46;
+  --a:#f2c94c;
+}
+
+@media(prefers-color-scheme:dark) {
+  :root {
+    color-scheme:dark;
+    --bg:#101a16;
+    --s:#18251f;
+    --t:#e6efea;
+    --m:#9db0a7;
+    --l:#2e4038;
+    --b:#2b7a5d;
+  }
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--t);
+  font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;
+}
+
+header {
+  background:var(--b);
+  color:#fff;
+  padding:16px;
+}
+
+h1 {
+  margin:0 0 10px;
+  font-size:1.5rem;
+}
+
+main {
+  padding:16px;
+}
+
+h2 {
+  font-size:1.15rem;
+  margin:20px 0 8px;
+}
+
+.row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+button,input {
+  font:inherit;
+  color:var(--t);
+  background:var(--s);
+  border:1px solid var(--l);
+  border-radius:6px;
+  padding:5px 10px;
+}
+
+button {
+  cursor:pointer;
+}
+
+button[aria-pressed=true] {
+  background:var(--a);
+  border-color:var(--a);
+  color:#16241f;
+  font-weight:700;
+}
+
+.wrap {
+  overflow-x:auto;
+  background:var(--s);
+  border:1px solid var(--l);
+  border-radius:8px;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:560px;
+  font-size:14px;
+}
+
+th,td {
+  border:1px solid var(--l);
+  padding:7px;
+  text-align:left;
+  vertical-align:middle;
+}
+
+td input {
+  width:100%;
+  min-width:90px;
+  padding:4px 6px;
+}
+
+.name {
+  min-width:160px;
+}
+
+/* Tên học sinh */
+.name div {
+  font-size:15.5px;
+  font-weight:700;
+}
+
+/* Nút cộng và trừ nhỏ gọn */
+.cong,.tru {
+  border:0;
+  color:#fff;
+  font-size:16px;
+  font-weight:700;
+  width:30px;
+  height:28px;
+  padding:0;
+  margin:4px 5px 0 0;
+  border-radius:5px;
+  line-height:28px;
+}
+
+.cong {
+  background:#1668dc;
+}
+
+.tru {
+  background:#d92d20;
+}
+
+.go {
+  background:#1668dc;
+  border-color:#1668dc;
+  color:#fff;
+  font-weight:700;
+  padding:6px 16px;
+}
+
+small,#st {
+  color:var(--m);
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Sổ điểm thường xuyên</h1>
+  <div class="row" id="cls"></div>
+  <div class="row" id="sem" style="margin:0"></div>
+</header>
+
 <main>
-<div class="row">Nút + cộng vào cột: <span class="row" id="col" style="margin:0"></span></div>
-<div class="row"><input id="q" placeholder="Tìm học sinh"><button id="copy">Sao chép bảng (dán vào Excel)</button><span id="st" role="status">Đang tải…</span></div>
-<div class="wrap"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>TX1</th><th>TX2</th><th>TX3</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-<h2>Nhập thông tin học sinh</h2>
-<p class="row"><label for="img">Đọc từ ảnh danh sách lớp:</label><input type="file" id="img" accept="image/*"><span id="ocr" role="status"></span></p>
-<div class="wrap"><table style="min-width:320px"><thead><tr><th>STT</th><th>Họ và tên</th></tr></thead><tbody id="nb"></tbody></table></div>
-<p class="row"><button id="more">Thêm dòng</button><button id="addb" class="go">Lưu học sinh vào lớp đang chọn</button></p>
+
+  <div class="row">
+    Nút + cộng vào cột:
+    <span class="row" id="col" style="margin:0"></span>
+  </div>
+
+  <div class="row">
+    <input id="q" placeholder="Tìm học sinh">
+    <button id="copy">Sao chép bảng (dán vào Excel)</button>
+    <span id="st" role="status">Đang tải…</span>
+  </div>
+
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Họ và tên</th>
+          <th>TX1</th>
+          <th>TX2</th>
+          <th>TX3</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+
+  <!-- Nhập thông tin học sinh -->
+  <h2>Nhập thông tin học sinh</h2>
+
+  <p class="row">
+    <label for="img">Đọc từ ảnh danh sách lớp:</label>
+    <input type="file" id="img" accept="image/*">
+    <span id="ocr" role="status"></span>
+  </p>
+
+  <div class="wrap">
+    <table style="min-width:320px">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>Họ và tên</th>
+        </tr>
+      </thead>
+      <tbody id="nb"></tbody>
+    </table>
+  </div>
+
+  <p class="row">
+    <button id="more">Thêm dòng</button>
+    <button id="addb" class="go">Lưu học sinh vào lớp đang chọn</button>
+  </p>
+
 </main>
+
 <script>
-const CL=['10A3','10A5','10A8','11A3','11A7','11A8','11A9'],data={},$=i=>document.getElementById(i);
-let c=CL[0],k=0,db=null,timers={},armed=null,tx=0;
-const el=(t,p={},...ch)=>{const e=Object.assign(document.createElement(t),p);e.append(...ch);return e};
-const fmt=n=>n==null?'–':(Math.round(n*100)/100).toString().replace('.',',');
-const col=x=>{const v=(x.d.match(/\d+([.,]\d+)?/g)||[]).map(s=>+s.replace(',','.'));return v.length||x.c?Math.min(10,v.reduce((a,b)=>a+b,0)+x.c*.2):null};
-const blank=()=>[0,1].map(()=>[0,1,2].map(()=>({d:'',c:0})));
-const say=t=>$('st').textContent=t;
-function save(){const n=c;say('Đang lưu…');
- const t=timers[n]||(timers[n]={q:Promise.resolve()});clearTimeout(t.h);
- t.h=setTimeout(()=>{t.q=t.q.then(()=>db.set(n,data[n])).then(()=>say('Đã lưu'),()=>say('Chưa lưu được. Kiểm tra mạng rồi sửa lại một ô'))},600)}
-async function load(n){if(!db)return;if(data[n])return draw();$('tb').replaceChildren();say('Đang tải…');
- try{data[n]=await db.get(n);if(n===c){say('');draw()}}
- catch(e){say('Không tải được dữ liệu. Hãy mở lại trang')}}
-function draw(){const L=data[c],q=$('q').value.toLowerCase();if(!L)return;
- $('tb').replaceChildren(...L.map((s,i)=>{if(!s.n.toLowerCase().includes(q))return'';
-  const ups=[];
-  const cells=s.k[k].slice(0,3).map((x,j)=>{const info=el('small');
-   const up=()=>{info.textContent=(x.c?x.c+' gạch, ':'')+'điểm '+fmt(col(x))};ups.push(up);up();
-   const e=el('input',{value:x.d,ariaLabel:s.n+' TX'+(j+1),oninput:()=>{x.d=e.value;up();save()}});
-   return el('td',{},e,info)});
-  const bump=d=>{const x=s.k[k][tx];x.c=Math.max(0,x.c+d);ups[tx]();save()};
-  const name=el('td',{className:'name'},el('div',{textContent:s.n}),
-   el('button',{className:'cong',textContent:'+',title:'Cộng phát biểu',onclick:()=>bump(1)}),
-   el('button',{className:'tru',textContent:'−',title:'Bớt một gạch',onclick:()=>bump(-1)}));
-  const del=el('button',{textContent:armed===s?'Xác nhận xoá':'Xoá',onclick:()=>{if(armed===s){L.splice(L.indexOf(s),1);armed=null;save()}else armed=s;draw()}});
-  return el('tr',{},el('td',{textContent:i+1}),name,...cells,el('td',{},del))}));
- if(!L.length)$('tb').append(el('tr',{},el('td',{colSpan:6,textContent:'Lớp chưa có học sinh. Nhập thông tin vào bảng bên dưới.'})))}
-function tabs(){const mk=(box,names,cur,pick)=>$(box).replaceChildren(...names.map((n,i)=>el('button',{textContent:n,ariaPressed:String(i===cur),onclick:()=>{pick(i);armed=null;tabs();load(c)}})));
- mk('cls',CL,CL.indexOf(c),i=>c=CL[i]);mk('sem',['Học kì 1','Học kì 2'],k,i=>k=i);mk('col',['TX1','TX2','TX3'],tx,i=>tx=i)}
-$('q').oninput=draw;
-const nb=$('nb');
-function addRow(v=''){const tr=el('tr'),e=el('input',{value:v,ariaLabel:'Họ và tên'});
- e.onpaste=ev=>{const t=ev.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(t))return;ev.preventDefault();
-  const start=[...nb.rows].indexOf(tr);t.split('\n').forEach((line,r)=>{while(nb.rows.length<=start+r)addRow();
-   nb.rows[start+r].querySelector('input').value=line.split('\t').map(x=>x.trim()).filter(x=>x&&!/\d/.test(x)).join(' ')})};
- tr.append(el('td',{textContent:nb.rows.length+1}),el('td',{},e));nb.append(tr)}
-const typed=()=>[...nb.querySelectorAll('input')].map(e=>e.value.trim()).filter(Boolean);
-const reset=()=>{nb.replaceChildren();for(let i=0;i<5;i++)addRow()};reset();
-$('more').onclick=()=>addRow();
-$('addb').onclick=()=>{const L=data[c];if(!L)return;const names=typed();
- if(!names.length){say('Hãy nhập họ tên học sinh');return}
- names.forEach(n=>L.push({n,k:blank()}));reset();draw();save()};
-function parseLine(line){
- const t=line.normalize('NFC').replace(/[|\[\]{}()_=:;,.—–"'*]+/g,' ').trim().split(/\s+/);
- if(/họ và tên|danh sách|trường|giáo viên|cộng ho|độc lập|năm học|mã h/i.test(t.join(' ')))return null;
- let name=[];
- for(const w of t){
-  if(/^\p{Lu}\p{L}*$/u.test(w))name.push(w);
-  else if(name.length>1)break;else name=[]}
- const n=name.length;
- if(n>2&&(name[n-1]==='Nữ'||(name[n-1]==='Nam'&&name[n-2]==='Nam')))name.pop();
- return name.length>1?name.join(' '):null}
-$('img').onchange=async()=>{const f=$('img').files[0];if(!f)return;const note=$('ocr');let w;
- try{note.textContent='Đang đọc ảnh, lần đầu có thể mất khoảng một phút…';
-  w=await Tesseract.createWorker('vie');const{data:r}=await w.recognize(f);
-  const found=r.text.split('\n').map(parseLine).filter(Boolean);
-  if(!found.length){note.textContent='Không đọc được tên nào. Hãy dùng ảnh rõ, thẳng và cắt sát bảng.';return}
-  const kept=typed();nb.replaceChildren();[...kept,...found].forEach(n=>addRow(n));
-  note.textContent='Đã điền '+found.length+' học sinh. Hãy kiểm tra lại trước khi bấm Lưu.'}
- catch(e){note.textContent='Không đọc được ảnh. Kiểm tra mạng rồi chọn lại.'}
- finally{if(w)w.terminate();$('img').value=''}};
-$('copy').onclick=()=>{const L=data[c];if(!L)return;
- const t=['STT\tHọ và tên\tTX1\tTX2\tTX3',...L.map((s,i)=>[i+1,s.n,...s.k[k].slice(0,3).map(x=>col(x)==null?'':fmt(col(x)))].join('\t'))].join('\n');
- navigator.clipboard.writeText(t).then(()=>say('Đã sao chép bảng'),()=>say('Trình duyệt không cho sao chép'))};
-const SUPABASE_URL='https://cusayptxnvktnovagbrq.supabase.co';
-const SUPABASE_KEY='sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
-const main=document.querySelector('main'),head=document.querySelector('header');
-(async()=>{tabs();main.hidden=true;
- const box=el('div',{style:'padding:16px;max-width:360px'});main.before(box);
- if(!window.supabase){box.textContent='Không tải được thư viện. Hãy mở lại trang.';return}
- const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- const start=()=>{box.remove();main.hidden=false;
-  head.append(el('button',{textContent:'Đăng xuất',onclick:async()=>{await sb.auth.signOut();location.reload()}}));
-  db={get:async lop=>{const{data:r,error}=await sb.from('so_diem').select('students').eq('lop',lop).maybeSingle();if(error)throw error;return r?r.students:[]},
-   set:async(lop,students)=>{const{error}=await sb.from('so_diem').upsert({lop,students},{onConflict:'user_id,lop'});if(error)throw error}};
-  load(c)};
- const{data:{session}}=await sb.auth.getSession();if(session)return start();
- const em=el('input',{type:'email',placeholder:'Email'}),pw=el('input',{type:'password',placeholder:'Mật khẩu'}),msg=el('p');
- const go=async()=>{msg.textContent='Đang đăng nhập…';const{error}=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});
-  if(error)msg.textContent='Đăng nhập không được: '+error.message;else start()};
- pw.onkeydown=e=>{if(e.key==='Enter')go()};
- box.append(el('div',{className:'row'},em,pw,el('button',{textContent:'Đăng nhập',onclick:go})),msg)})();
-</script></body></html>
+const CL = [
+  '10A3','10A5','10A8',
+  '11A3','11A7','11A8','11A9'
+];
+
+const data = {};
+const $ = i => document.getElementById(i);
+
+let c = CL[0],
+    k = 0,
+    db = null,
+    timers = {},
+    armed = null,
+    tx = 0;
+
+const el = (t,p={},...ch) => {
+  const e = Object.assign(document.createElement(t),p);
+  e.append(...ch);
+  return e;
+};
+
+const fmt = n =>
+  n == null ? '–' :
+  (Math.round(n*100)/100).toString().replace('.',',');
+
+const col = x => {
+  const v = (x.d.match(/\d+([.,]\d+)?/g)||[])
+    .map(s=>+s.replace(',','.'));
+
+  return v.length || x.c
+    ? Math.min(10,v.reduce((a,b)=>a+b,0)+x.c*.2)
+    : null;
+};
+
+const blank = () =>
+  [0,1].map(()=>[0,1,2].map(()=>({d:'',c:0})));
+
+const say = t => $('st').textContent = t;
+
+/* Lưu dữ liệu */
+function save() {
+  const n = c;
+  say('Đang lưu…');
+
+  const t = timers[n] || (timers[n] = {
+    q:Promise.resolve()
+  });
+
+  clearTimeout(t.h);
+
+  t.h = setTimeout(()=>{
+    t.q = t.q
+      .catch(()=>{})
+      .then(()=>db.set(n,data[n]))
+      .then(
+        ()=>say('Đã lưu'),
+        ()=>say('Chưa lưu được. Kiểm tra mạng rồi sửa lại một ô')
+      );
+  },600);
+}
+
+/* Tải dữ liệu lớp */
+async function load(n) {
+  if(!db) return;
+  if(data[n]) return draw();
+
+  $('tb').replaceChildren();
+  say('Đang tải…');
+
+  try {
+    data[n] = await db.get(n);
+
+    if(n===c) {
+      say('');
+      draw();
+    }
+  } catch(e) {
+    say('Không tải được dữ liệu. Hãy mở lại trang');
+  }
+}
+
+/* Hiển thị bảng điểm */
+function draw() {
+  const L = data[c];
+  const q = $('q').value.toLowerCase();
+
+  if(!L) return;
+
+  $('tb').replaceChildren(
+    ...L.map((s,i)=>{
+      if(!s.n.toLowerCase().includes(q)) return '';
+
+      const ups = [];
+
+      const cells = s.k[k].slice(0,3).map((x,j)=>{
+        const info = el('small');
+
+        const up = ()=>{
+          info.textContent =
+            (x.c ? x.c+' gạch, ':'') +
+            'điểm '+fmt(col(x));
+        };
+
+        ups.push(up);
+        up();
+
+        const e = el('input',{
+          value:x.d,
+          ariaLabel:s.n+' TX'+(j+1),
+          oninput:()=>{
+            x.d = e.value;
+            up();
+            save();
+          }
+        });
+
+        return el('td',{},e,info);
+      });
+
+      /* Cộng hoặc trừ lượt phát biểu */
+      const bump = d => {
+        const x = s.k[k][tx];
+        x.c = Math.max(0,x.c+d);
+        ups[tx]();
+        save();
+      };
+
+      /* Tên học sinh */
+      const name = el(
+        'td',
+        {className:'name'},
+        el('div',{textContent:s.n}),
+
+        el('button',{
+          className:'cong',
+          textContent:'+',
+          title:'Cộng phát biểu',
+          onclick:()=>bump(1)
+        }),
+
+        el('button',{
+          className:'tru',
+          textContent:'−',
+          title:'Bớt một gạch',
+          onclick:()=>bump(-1)
+        })
+      );
+
+      /* Xóa học sinh */
+      const del = el('button',{
+        textContent:armed===s?'Xác nhận xoá':'Xoá',
+
+        onclick:()=>{
+          if(armed===s) {
+            L.splice(L.indexOf(s),1);
+            armed=null;
+            save();
+          } else {
+            armed=s;
+          }
+
+          draw();
+        }
+      });
+
+      return el(
+        'tr',
+        {},
+        el('td',{textContent:i+1}),
+        name,
+        ...cells,
+        el('td',{},del)
+      );
+    })
+  );
+
+  if(!L.length) {
+    $('tb').append(
+      el('tr',{},
+        el('td',{
+          colSpan:6,
+          textContent:'Lớp chưa có học sinh. Nhập thông tin vào bảng bên dưới.'
+        })
+      )
+    );
+  }
+}
+
+/* Chuyển lớp, học kì và cột điểm */
+function tabs() {
+  const mk = (box,names,cur,pick) =>
+    $(box).replaceChildren(
+      ...names.map((n,i)=>
+        el('button',{
+          textContent:n,
+          ariaPressed:String(i===cur),
+
+          onclick:()=>{
+            pick(i);
+            armed=null;
+            tabs();
+            load(c);
+          }
+        })
+      )
+    );
+
+  mk('cls',CL,CL.indexOf(c),i=>c=CL[i]);
+
+  mk(
+    'sem',
+    ['Học kì 1','Học kì 2'],
+    k,
+    i=>k=i
+  );
+
+  mk(
+    'col',
+    ['TX1','TX2','TX3'],
+    tx,
+    i=>tx=i
+  );
+}
+
+$('q').oninput = draw;
+
+/* Nhập danh sách học sinh */
+const nb = $('nb');
+
+function addRow(v='') {
+  const tr = el('tr');
+
+  const e = el('input',{
+    value:v,
+    ariaLabel:'Họ và tên'
+  });
+
+  /* Dán danh sách từ Excel */
+  e.onpaste = ev => {
+    const t = ev.clipboardData
+      .getData('text')
+      .replace(/\r/g,'')
+      .replace(/\n+$/,'');
+
+    if(!/[\t\n]/.test(t)) return;
+
+    ev.preventDefault();
+
+    const start = [...nb.rows].indexOf(tr);
+
+    t.split('\n').forEach((line,r)=>{
+      while(nb.rows.length<=start+r) addRow();
+
+      nb.rows[start+r]
+        .querySelector('input').value =
+        line.split('\t')
+          .map(x=>x.trim())
+          .filter(x=>x&&!/\d/.test(x))
+          .join(' ');
+    });
+  };
+
+  tr.append(
+    el('td',{textContent:nb.rows.length+1}),
+    el('td',{},e)
+  );
+
+  nb.append(tr);
+}
+
+const typed = () =>
+  [...nb.querySelectorAll('input')]
+    .map(e=>e.value.trim())
+    .filter(Boolean);
+
+const reset = () => {
+  nb.replaceChildren();
+  for(let i=0;i<5;i++) addRow();
+};
+
+reset();
+
+$('more').onclick = ()=>addRow();
+
+/* Lưu học sinh vào lớp */
+$('addb').onclick = ()=>{
+  const L = data[c];
+
+  if(!L) return;
+
+  const names = typed();
+
+  if(!names.length) {
+    say('Hãy nhập họ tên học sinh');
+    return;
+  }
+
+  names.forEach(n=>{
+    L.push({
+      n,
+      k:blank()
+    });
+  });
+
+  reset();
+  draw();
+  save();
+};
+
+/* Nhận diện tên học sinh từ ảnh */
+function parseLine(line) {
+  const t = line.normalize('NFC')
+    .replace(/[|\[\]{}()_=:;,.—–"']+/g,' ')
+    .trim()
+    .split(/\s+/);
+
+  if(/họ và tên|danh sách|trường|giáo viên|cộng ho|độc lập|năm học|mã h/i.test(t.join(' '))) {
+    return null;
+  }
+
+  let name = [];
+
+  for(const w of t) {
+    if(/^\p{Lu}\p{L}*$/u.test(w)) {
+      name.push(w);
+    } else if(name.length>1) {
+      break;
+    } else {
+      name=[];
+    }
+  }
+
+  const n = name.length;
+
+  if(n>2 && (
+    name[n-1]==='Nữ' ||
+    (name[n-1]==='Nam' && name[n-2]==='Nam')
+  )) {
+    name.pop();
+  }
+
+  return name.length>1 ? name.join(' ') : null;
+}
+
+$('img').onchange = async()=>{
+  const f = $('img').files[0];
+  if(!f) return;
+
+  const note = $('ocr');
+  let w;
+
+  try {
+    note.textContent =
+      'Đang đọc ảnh, lần đầu có thể mất khoảng một phút…';
+
+    w = await Tesseract.createWorker('vie');
+
+    const {data:r} = await w.recognize(f);
+
+    const found = r.text
+      .split('\n')
+      .map(parseLine)
+      .filter(Boolean);
+
+    if(!found.length) {
+      note.textContent =
+        'Không đọc được tên nào. Hãy dùng ảnh rõ, thẳng và cắt sát bảng.';
+      return;
+    }
+
+    const kept = typed();
+
+    nb.replaceChildren();
+
+    [...kept,...found].forEach(n=>addRow(n));
+
+    note.textContent =
+      'Đã điền '+found.length+' học sinh. Hãy kiểm tra lại trước khi bấm Lưu.';
+
+  } catch(e) {
+    note.textContent =
+      'Không đọc được ảnh. Kiểm tra mạng rồi chọn lại.';
+
+  } finally {
+    if(w) await w.terminate();
+    $('img').value='';
+  }
+};
+
+/* Sao chép bảng điểm sang Excel */
+$('copy').onclick = ()=>{
+  const L = data[c];
+  if(!L) return;
+
+  const t = [
+    'STT\tHọ và tên\tTX1\tTX2\tTX3',
+
+    ...L.map((s,i)=>[
+      i+1,
+      s.n,
+      ...s.k[k].slice(0,3)
+        .map(x=>col(x)==null?'':fmt(col(x)))
+    ].join('\t'))
+
+  ].join('\n');
+
+  navigator.clipboard.writeText(t).then(
+    ()=>say('Đã sao chép bảng'),
+    ()=>say('Trình duyệt không cho sao chép')
+  );
+};
+
+/* Kết nối Supabase */
+const SUPABASE_URL =
+  'https://cusayptxnvktnovagbrq.supabase.co';
+
+const SUPABASE_KEY =
+  'sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
+
+const main = document.querySelector('main');
+const head = document.querySelector('header');
+
+(async()=>{
+  tabs();
+  main.hidden = true;
+
+  const box = el('div',{
+    style:'padding:16px;max-width:360px'
+  });
+
+  main.before(box);
+
+  if(!window.supabase) {
+    box.textContent =
+      'Không tải được thư viện. Hãy mở lại trang.';
+    return;
+  }
+
+  const sb = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const start = ()=>{
+    box.remove();
+    main.hidden = false;
+
+    head.append(
+      el('button',{
+        textContent:'Đăng xuất',
+        onclick:async()=>{
+          await sb.auth.signOut();
+          location.reload();
+        }
+      })
+    );
+
+    db = {
+      get:async lop=>{
+        const {data:r,error} = await sb
+          .from('so_diem')
+          .select('students')
+          .eq('lop',lop)
+          .maybeSingle();
+
+        if(error) throw error;
+
+        return r ? r.students : [];
+      },
+
+      set:async(lop,students)=>{
+        const {error} = await sb
+          .from('so_diem')
+          .upsert(
+            {lop,students},
+            {onConflict:'user_id,lop'}
+          );
+
+        if(error) throw error;
+      }
+    };
+
+    load(c);
+  };
+
+  const {
+    data:{session}
+  } = await sb.auth.getSession();
+
+  if(session) return start();
+
+  const em = el('input',{
+    type:'email',
+    placeholder:'Email'
+  });
+
+  const pw = el('input',{
+    type:'password',
+    placeholder:'Mật khẩu'
+  });
+
+  const msg = el('p');
+
+  const go = async()=>{
+    msg.textContent='Đang đăng nhập…';
+
+    const {error} = await sb.auth.signInWithPassword({
+      email:em.value.trim(),
+      password:pw.value
+    });
+
+    if(error) {
+      msg.textContent =
+        'Đăng nhập không được: '+error.message;
+    } else {
+      start();
+    }
+  };
+
+  pw.onkeydown = e=>{
+    if(e.key==='Enter') go();
+  };
+
+  box.append(
+    el('div',{className:'row'},
+      em,
+      pw,
+      el('button',{
+        textContent:'Đăng nhập',
+        onclick:go
+      })
+    ),
+    msg
+  );
+
+})();
+</script>
+
+</body>
+</html>
