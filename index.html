@@ -123,28 +123,36 @@ header {
   align-items: center;
 }
 
-/* NÚT LỚP */
+
+/* NÚT CHỌN LỚP */
 .class-buttons button {
-  background: var(--class);
-  color: var(--class-text);
-  border: 1px solid rgba(255,255,255,.5);
+  background: #A9C8E8;
+  color: #294B6D;
+  border: 1px solid #8FB5DC;
   border-radius: 7px;
   padding: 7px 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: .2s;
+  transition: all .2s ease;
 }
 
+/* Khi rê chuột */
 .class-buttons button:hover {
-  background: var(--class-hover);
+  background: #C8DDF2;
+  color: #1E456B;
+  transform: translateY(-1px);
 }
 
+/* LỚP ĐANG ĐƯỢC CHỌN */
 .class-buttons button[aria-pressed="true"] {
-  background: var(--class-active);
-  color: #294B6D;
-  border-color: #ffffff;
+  background: #FFFFFF;
+  color: #174E7A;
+  border: 2px solid #FFFFFF;
   font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(255,255,255,.45);
+  transform: translateY(-1px);
 }
+
 
 /* NÚT HỌC KÌ */
 .semester-buttons button {
