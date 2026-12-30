@@ -66,9 +66,9 @@ $('addb').onclick=()=>{const L=data[c];if(!L)return;const names=$('add').value.s
  names.forEach(n=>L.push({n,k:blank()}));$('add').value='';draw();save()};
 $('copy').onclick=()=>{const L=data[c];if(!L)return;const t=['STT\tHọ và tên\tTX1\tTX2\tTX3\tTB',...L.map((s,i)=>[i+1,s.n,...s.k[k].map(x=>fmt(col(x))),fmt(avg(s))].join('\t'))].join('\n');
  navigator.clipboard.writeText(t).then(()=>say('Đã sao chép bảng'),()=>say('Trình duyệt không cho sao chép'))};
-// DÁN 2 THÔNG TIN SUPABASE CỦA BẠN VÀO GIỮA DẤU NHÁY
-const SUPABASE_URL='DAN_PROJECT_URL';
-const SUPABASE_KEY='DAN_ANON_KEY';
+// THÔNG TIN SUPABASE
+const SUPABASE_URL='https://cusayptxnvktnovagbrq.supabase.co';
+const SUPABASE_KEY='sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
 const main=document.querySelector('main'),head=document.querySelector('header');
 (async()=>{tabs();main.hidden=true;
  const box=el('div',{style:'padding:16px;max-width:360px'});main.before(box);
