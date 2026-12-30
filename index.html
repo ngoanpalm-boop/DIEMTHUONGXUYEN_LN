@@ -11,7 +11,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#101a16;--s:#18251f;--t:#e6efea;--m:#9db0a7;--l:#2e4038;--b:#2b7a5d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
 header{background:var(--b);color:var(--bt);padding:16px}h1{margin:0 0 10px;font-size:1.5rem}
-main{padding:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+main{padding:16px}h2{font-size:1.15rem;margin:20px 0 8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 button,input,textarea{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:6px;padding:5px 10px}
 button{cursor:pointer}button[aria-pressed=true]{background:var(--a);border-color:var(--a);color:#16241f;font-weight:700}
 :focus-visible{outline:2px solid var(--a);outline-offset:1px}textarea{width:100%;max-width:420px}
@@ -26,7 +26,9 @@ td input{width:100%;min-width:56px;padding:4px 6px}th,td{border:1px solid var(--
 <div class="row"><input id="q" placeholder="Tìm học sinh"><button id="copy">Sao chép bảng (dán vào Excel)</button><span id="st" role="status">Đang tải…</span></div>
 <div class="wrap"><table><thead><tr><th>STT</th><th>Mã HS</th><th>Họ và tên</th><th>Ngày sinh</th><th>TX1</th><th>TX2</th><th>TX3</th><th>Nhận xét</th><th>Liên lạc</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <p><small>Mỗi cột TX = tổng điểm các bài làm + số gạch phát biểu × 0,2 (tối đa 10). Ô bài làm nhập nhiều điểm, cách nhau bằng dấu cộng hoặc khoảng trắng, ví dụ: 3,5 + 4</small></p>
-<p><textarea id="add" rows="4" placeholder="Mỗi dòng một họ tên, hoặc dán 4 cột từ Excel: Mã HS, Họ đệm, Tên, Ngày sinh"></textarea><br><button id="addb">Thêm học sinh</button></p>
+<h2>Nhập thông tin học sinh</h2>
+<div class="wrap"><table style="min-width:640px"><thead><tr><th>Mã HS</th><th>Họ đệm</th><th>Tên</th><th>Ngày sinh</th><th>Liên lạc</th></tr></thead><tbody id="nb"></tbody></table></div>
+<p class="row"><button id="more">Thêm dòng</button><button id="addb" class="go">Lưu học sinh vào lớp đang chọn</button></p>
 </main>
 <script>
 const CL=['10A3','10A5','10A8','11A3','11A7','11A8','11A9'],data={},$=i=>document.getElementById(i);
@@ -62,12 +64,21 @@ function draw(){const L=data[c],q=$('q').value.toLowerCase();if(!L)return;
    el('button',{className:'un',textContent:'−',ariaLabel:'Bớt một gạch của '+s.n,onclick:()=>bump(-1)}));
   const del=el('button',{textContent:armed===s?'Xác nhận xoá':'Xoá',onclick:()=>{if(armed===s){L.splice(L.indexOf(s),1);armed=null;save()}else armed=s;draw()}});
   return el('tr',{},el('td',{textContent:i+1}),field(s,'ma','Mã HS'),name,field(s,'ns','Ngày sinh','tx'),...cells,field(s.m[k],'nx','Nhận xét','w'),field(s,'lh','Liên lạc','w'),el('td',{},del))}));
- if(!L.length)$('tb').append(el('tr',{},el('td',{colSpan:10,textContent:'Lớp chưa có học sinh. Dán danh sách vào ô bên dưới.'})))}
+ if(!L.length)$('tb').append(el('tr',{},el('td',{colSpan:10,textContent:'Lớp chưa có học sinh. Nhập thông tin vào bảng bên dưới.'})))}
 function tabs(){const mk=(box,names,cur,pick)=>$(box).replaceChildren(...names.map((n,i)=>el('button',{textContent:n,ariaPressed:String(i===cur),onclick:()=>{pick(i);armed=null;tabs();load(c)}})));
  mk('cls',CL,CL.indexOf(c),i=>c=CL[i]);mk('sem',['Học kì 1','Học kì 2'],k,i=>k=i);mk('col',['TX1','TX2','TX3'],tx,i=>tx=i)}
 $('q').oninput=draw;
-$('addb').onclick=()=>{const L=data[c];if(!L)return;const rows=$('add').value.split('\n').filter(r=>r.trim());if(!rows.length)return;
- rows.forEach(r=>{const p=r.split('\t').map(v=>v.trim()),one=p.length<3;L.push(fix({ma:one?'':p[0],n:one?p.join(' ').trim():(p[1]+' '+p[2]).trim(),ns:one?'':p[3]||'',k:blank()}))});$('add').value='';draw();save()};
+const HD=['Mã HS','Họ đệm','Tên','Ngày sinh','Liên lạc'],nb=$('nb');
+function addRow(){const tr=el('tr');HD.forEach((h,j)=>{const e=el('input',{ariaLabel:h});
+ e.onpaste=ev=>{const t=ev.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(t))return;ev.preventDefault();
+  const start=[...nb.rows].indexOf(tr);t.split('\n').forEach((line,r)=>{while(nb.rows.length<=start+r)addRow();line.split('\t').forEach((v,n)=>{if(j+n<5)nb.rows[start+r].cells[j+n].firstChild.value=v.trim()})})};
+ tr.append(el('td',{},e))});nb.append(tr)}
+const reset=()=>{nb.replaceChildren();for(let i=0;i<5;i++)addRow()};reset();
+$('more').onclick=addRow;
+$('addb').onclick=()=>{const L=data[c];if(!L)return;
+ const rows=[...nb.rows].map(r=>[...r.cells].map(x=>x.firstChild.value.trim())).filter(p=>p[1]||p[2]);
+ if(!rows.length){say('Hãy nhập họ tên học sinh');return}
+ rows.forEach(p=>L.push(fix({ma:p[0],n:(p[1]+' '+p[2]).trim(),ns:p[3],lh:p[4],k:blank()})));reset();draw();save()};
 $('copy').onclick=()=>{const L=data[c];if(!L)return;const t=L.map(s=>{const w=s.n.split(/\s+/),ten=w.pop();return[s.ma||'',w.join(' '),ten,s.ns||'',...s.k[k].slice(0,3).map(x=>col(x)==null?'':fmt(col(x)))].join('\t')}).join('\n');
  navigator.clipboard.writeText(t).then(()=>say('Đã sao chép, dán vào ô B6 của file Excel'),()=>say('Trình duyệt không cho sao chép'))};
 // DÁN 2 THÔNG TIN SUPABASE CỦA BẠN VÀO GIỮA DẤU NHÁY
