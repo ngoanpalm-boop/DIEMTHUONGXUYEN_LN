@@ -8,14 +8,12 @@
   --m: #718078;
   --l: #e7e5dc;
 
-  /* MÀU HEADER */
+  /* Màu chủ đạo */
   --b: #F2B98F;
-
-  /* MÀU NÚT */
-  --class: #A9C8E8;
+  --class: #D99162;
   --semester: #F8D9A8;
 
-  /* MÀU ĐIỂM */
+  /* Màu điểm */
   --score-bg: #E1F1E5;
   --score-text: #397B58;
 }
@@ -30,7 +28,7 @@
     --l: #39443d;
 
     --b: #B97850;
-    --class: #719BC5;
+    --class: #A96843;
     --semester: #D5AD76;
 
     --score-bg: #294536;
@@ -53,7 +51,7 @@ body {
 /* HEADER */
 header {
   background: var(--b);
-  color: #354F38;
+  color: #573B2D;
   padding: 16px 22px 14px;
   position: relative;
 }
@@ -62,24 +60,22 @@ header {
 .header-title {
   text-align: center;
   margin-bottom: 18px;
+  color: #573B2D;
 }
 
-/* SỔ ĐIỂM THƯỜNG XUYÊN - XANH RÊU ĐẬM */
 .header-title h1 {
   margin: 0;
   font-size: 25px;
   font-weight: 800;
   letter-spacing: 1px;
-  color: #354F38;
 }
 
-/* TÊN TRƯỜNG - XANH RÊU NHẠT */
 .header-title p {
   margin: 3px 0 0;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: .5px;
-  color: #718B70;
+  color: #765441;
 }
 
 /* KHU VỰC NÚT LỚP VÀ HỌC KÌ */
@@ -98,11 +94,11 @@ header {
   align-items: center;
 }
 
-/* NÚT CHỌN LỚP - XANH DƯƠNG PASTEL */
+/* NÚT CHỌN LỚP */
 .class-buttons button {
   background: var(--class);
-  color: #294B6D;
-  border: 1px solid #91B6DC;
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,.4);
   border-radius: 7px;
   padding: 7px 13px;
   font-weight: 700;
@@ -111,17 +107,17 @@ header {
 }
 
 .class-buttons button:hover {
-  background: #91B6DC;
+  filter: brightness(1.08);
 }
 
 .class-buttons button[aria-pressed="true"] {
-  background: #E5F0FA;
-  color: #315B83;
-  border-color: #FFFFFF;
+  background: #ffffff;
+  color: #805237;
+  border-color: #ffffff;
   font-weight: 800;
 }
 
-/* NÚT HỌC KÌ - VÀNG KEM */
+/* NÚT HỌC KÌ */
 .semester-buttons button {
   background: var(--semester);
   color: #60420A;
@@ -228,7 +224,6 @@ th {
   font-weight: 700;
 }
 
-/* TÊN HỌC SINH */
 .name {
   min-width: 160px;
 }
