@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#F2B98F">
+
 <title>Sổ điểm thường xuyên - THPT Lâm Nghiệp</title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23A9C8E8'/%3E%3Ctext x='50' y='68' font-size='55' text-anchor='middle' fill='%23294B6D'%3ES%3C/text%3E%3C/svg%3E">
@@ -15,7 +16,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <style>
 :root {
@@ -124,7 +125,6 @@ header {
   align-items: center;
 }
 
-
 /* NÚT CHỌN LỚP */
 .class-buttons button {
   background: #A9C8E8;
@@ -137,7 +137,6 @@ header {
   transition: all .2s ease;
 }
 
-/* Khi rê chuột */
 .class-buttons button:hover {
   background: #C8DDF2;
   color: #1E456B;
@@ -153,7 +152,6 @@ header {
   box-shadow: 0 0 0 3px rgba(255,255,255,.45);
   transform: translateY(-1px);
 }
-
 
 /* NÚT HỌC KÌ */
 .semester-buttons button {
@@ -342,6 +340,39 @@ td input {
   background: #1256b8;
 }
 
+/* NÚT XUẤT EXCEL */
+.export-btn {
+  background: #198754;
+  color: #ffffff;
+  border: 1px solid #198754;
+  border-radius: 6px;
+  padding: 7px 13px;
+  font-weight: 700;
+}
+
+.export-btn:hover {
+  background: #146c43;
+}
+
+.export-all-btn {
+  background: #2878B5;
+  color: #ffffff;
+  border: 1px solid #2878B5;
+  border-radius: 6px;
+  padding: 7px 13px;
+  font-weight: 700;
+}
+
+.export-all-btn:hover {
+  background: #1E5E91;
+}
+
+.export-btn:disabled,
+.export-all-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 small,
 #st {
   color: var(--m);
@@ -430,6 +461,12 @@ small,
   .row {
     gap: 6px;
   }
+
+  .export-btn,
+  .export-all-btn {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
 }
 </style>
 </head>
@@ -459,7 +496,19 @@ small,
 
   <div class="row">
     <input id="q" placeholder="Tìm học sinh">
-    <button id="copy">Sao chép bảng (dán vào Excel)</button>
+
+    <button id="copy">
+      Sao chép bảng (dán vào Excel)
+    </button>
+
+    <button id="exportClass" class="export-btn">
+      📥 Xuất lớp đang chọn
+    </button>
+
+    <button id="exportAll" class="export-all-btn">
+      📊 Xuất toàn bộ lớp
+    </button>
+
     <span id="st" role="status">Đang tải...</span>
   </div>
 
@@ -596,6 +645,8 @@ function save() {
   clearTimeout(t.h);
 
   t.h = setTimeout(() => {
+    t.h = null;
+
     t.q = t.q
       .catch(() => {})
       .then(() => db.set(n, data[n]))
@@ -605,7 +656,9 @@ function save() {
         },
         error => {
           console.error('Lỗi lưu dữ liệu:', error);
-          if (c === n) say('Chưa lưu được. Kiểm tra kết nối rồi thử lại.');
+          if (c === n) {
+            say('Chưa lưu được. Kiểm tra kết nối rồi thử lại.');
+          }
         }
       );
   }, 600);
@@ -636,6 +689,7 @@ async function load(n) {
     }
   } catch (error) {
     console.error('Lỗi tải dữ liệu:', error);
+
     if (n === c) {
       say('Không tải được dữ liệu. Kiểm tra kết nối Supabase.');
     }
@@ -997,7 +1051,226 @@ $('copy').onclick = async () => {
   }
 };
 
-/* SUPABASE VÀ ĐĂNG NHẬP */
+/* =========================================
+   XUẤT ĐIỂM RA FILE EXCEL
+========================================= */
+
+/* Tạo một sheet Excel cho một lớp */
+function createExcelSheet(lop, students, semester) {
+  const rows = [
+    ['SỔ ĐIỂM THƯỜNG XUYÊN'],
+    ['TRƯỜNG THPT LÂM NGHIỆP – ĐỒNG NAI'],
+    ['LỚP: ' + lop],
+    ['HỌC KÌ: ' + (semester + 1)],
+    [],
+    ['STT', 'HỌ VÀ TÊN', 'TX1', 'TX2', 'TX3']
+  ];
+
+  students.forEach((student, index) => {
+    const scores = [0, 1, 2].map(j => {
+      const x = student.k?.[semester]?.[j] || {
+        d: '',
+        c: 0
+      };
+
+      const score = col(x);
+
+      return score === null ? '' : score;
+    });
+
+    rows.push([
+      index + 1,
+      student.n || '',
+      ...scores
+    ]);
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  /* ĐỘ RỘNG CỘT */
+  ws['!cols'] = [
+    { wch: 8 },
+    { wch: 30 },
+    { wch: 14 },
+    { wch: 14 },
+    { wch: 14 }
+  ];
+
+  /* CHIỀU CAO HÀNG */
+  ws['!rows'] = [
+    { hpt: 28 },
+    { hpt: 22 },
+    { hpt: 22 },
+    { hpt: 22 }
+  ];
+
+  /* BỘ LỌC */
+  if (students.length > 0) {
+    ws['!autofilter'] = {
+      ref: `A6:E${6 + students.length}`
+    };
+  }
+
+  return ws;
+}
+
+/* ĐẢM BẢO DỮ LIỆU ĐÃ LƯU TRƯỚC KHI XUẤT */
+async function flushPendingSaves() {
+  const jobs = [];
+
+  for (const lop of CL) {
+    const t = timers[lop];
+
+    if (!t) continue;
+
+    clearTimeout(t.h);
+    t.h = null;
+
+    if (data[lop]) {
+      t.q = t.q
+        .catch(() => {})
+        .then(() => db.set(lop, data[lop]));
+    }
+
+    jobs.push(t.q);
+  }
+
+  await Promise.all(jobs);
+}
+
+/* XUẤT FILE EXCEL */
+function downloadWorkbook(workbook, filename) {
+  if (!window.XLSX) {
+    throw new Error(
+      'Không tải được thư viện Excel. Hãy kiểm tra kết nối Internet.'
+    );
+  }
+
+  XLSX.writeFile(workbook, filename);
+}
+
+/* NÚT 1: XUẤT LỚP ĐANG CHỌN */
+$('exportClass').onclick = async () => {
+  const button = $('exportClass');
+
+  if (!db) {
+    alert('Chưa kết nối được dữ liệu.');
+    return;
+  }
+
+  try {
+    button.disabled = true;
+    say('Đang chuẩn bị file Excel...');
+
+    await flushPendingSaves();
+
+    /* Lấy dữ liệu lớp hiện tại từ Supabase */
+    const students = await db.get(c);
+
+    data[c] = Array.isArray(students) ? students : [];
+
+    const wb = XLSX.utils.book_new();
+
+    const ws = createExcelSheet(
+      c,
+      data[c],
+      k
+    );
+
+    XLSX.utils.book_append_sheet(
+      wb,
+      ws,
+      c
+    );
+
+    const filename =
+      `So_diem_${c}_HK${k + 1}.xlsx`;
+
+    downloadWorkbook(wb, filename);
+
+    say('Đã xuất Excel lớp ' + c);
+
+  } catch (error) {
+    console.error('Lỗi xuất Excel:', error);
+
+    say('Xuất Excel thất bại.');
+
+    alert(
+      'Không thể xuất Excel. Hãy kiểm tra kết nối và thử lại.'
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+};
+
+/* NÚT 2: XUẤT TOÀN BỘ 7 LỚP TRONG HỌC KÌ ĐANG CHỌN */
+$('exportAll').onclick = async () => {
+  const button = $('exportAll');
+
+  if (!db) {
+    alert('Chưa kết nối được dữ liệu.');
+    return;
+  }
+
+  try {
+    button.disabled = true;
+
+    say('Đang chuẩn bị xuất toàn bộ lớp...');
+
+    /* Lưu các thay đổi đang chờ */
+    await flushPendingSaves();
+
+    const wb = XLSX.utils.book_new();
+
+    /* Lần lượt lấy dữ liệu của 7 lớp */
+    for (const lop of CL) {
+      say('Đang tải dữ liệu lớp ' + lop + '...');
+
+      const students = await db.get(lop);
+
+      data[lop] = Array.isArray(students)
+        ? students
+        : [];
+
+      const ws = createExcelSheet(
+        lop,
+        data[lop],
+        k
+      );
+
+      XLSX.utils.book_append_sheet(
+        wb,
+        ws,
+        lop
+      );
+    }
+
+    const filename =
+      `So_diem_toan_bo_lop_HK${k + 1}.xlsx`;
+
+    downloadWorkbook(wb, filename);
+
+    say('Đã xuất thành công ' + CL.length + ' lớp');
+
+  } catch (error) {
+    console.error('Lỗi xuất toàn bộ Excel:', error);
+
+    say('Xuất Excel thất bại.');
+
+    alert(
+      'Không thể xuất toàn bộ lớp. Hãy kiểm tra kết nối và thử lại.'
+    );
+
+  } finally {
+    button.disabled = false;
+  }
+};
+
+/* =========================================
+   SUPABASE VÀ ĐĂNG NHẬP
+========================================= */
+
 const main = document.querySelector('main');
 const logout = $('logout');
 
@@ -1104,6 +1377,7 @@ const logout = $('logout');
       start(session);
       return;
     }
+
   } catch (error) {
     console.error('Lỗi kiểm tra đăng nhập:', error);
 
