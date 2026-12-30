@@ -13,31 +13,33 @@
 <style>
 :root {
  color-scheme:light;
- --bg:#f3f6f4;
+ --bg:#f8f7f3;
  --s:#fff;
- --t:#16241f;
- --m:#5a6b64;
- --l:#d3ddd8;
- --b:#155b43;
- --class:#247a59;
- --semester:#e9b949;
+ --t:#26352d;
+ --m:#718078;
+ --l:#e7e5dc;
+ --b:#F2B98F;
+ --class:#D99162;
+ --semester:#F8D9A8;
 }
 
 @media(prefers-color-scheme:dark) {
  :root {
   color-scheme:dark;
-  --bg:#101a16;
-  --s:#18251f;
-  --t:#e6efea;
-  --m:#9db0a7;
-  --l:#2e4038;
-  --b:#174e3b;
-  --class:#287c5b;
-  --semester:#a77b20;
+  --bg:#171b18;
+  --s:#222a25;
+  --t:#edf2ed;
+  --m:#a9b5ad;
+  --l:#39443d;
+  --b:#B97850;
+  --class:#A96843;
+  --semester:#D5AD76;
  }
 }
 
-* {box-sizing:border-box}
+* {
+ box-sizing:border-box;
+}
 
 body {
  margin:0;
@@ -46,9 +48,10 @@ body {
  font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif;
 }
 
+/* HEADER CAM PASTEL */
 header {
  background:var(--b);
- color:white;
+ color:#573B2D;
  padding:16px 22px 14px;
  position:relative;
 }
@@ -56,6 +59,7 @@ header {
 .header-title {
  text-align:center;
  margin-bottom:18px;
+ color:#573B2D;
 }
 
 .header-title h1 {
@@ -70,9 +74,10 @@ header {
  font-size:14px;
  font-weight:600;
  letter-spacing:.5px;
- opacity:.9;
+ color:#765441;
 }
 
+/* KHU VỰC NÚT LỚP VÀ HỌC KÌ */
 .header-bottom {
  display:flex;
  flex-direction:column;
@@ -80,13 +85,15 @@ header {
  gap:9px;
 }
 
-.class-buttons,.semester-buttons {
+.class-buttons,
+.semester-buttons {
  display:flex;
  flex-wrap:wrap;
  gap:7px;
  align-items:center;
 }
 
+/* NÚT CHỌN LỚP */
 .class-buttons button {
  background:var(--class);
  color:white;
@@ -97,16 +104,17 @@ header {
 }
 
 .class-buttons button[aria-pressed=true] {
- background:white;
- color:#155b43;
+ background:#fff;
+ color:#805237;
  border-color:white;
  font-weight:800;
 }
 
+/* NÚT HỌC KÌ */
 .semester-buttons button {
  background:var(--semester);
- color:#30250b;
- border:1px solid rgba(255,255,255,.3);
+ color:#60420A;
+ border:1px solid rgba(255,255,255,.5);
  border-radius:6px;
  padding:6px 13px;
  font-weight:700;
@@ -114,17 +122,18 @@ header {
 
 .semester-buttons button[aria-pressed=true] {
  background:#fff3c9;
- color:#60420a;
+ color:#60420A;
  border:2px solid #fff;
 }
 
+/* NÚT ĐĂNG XUẤT */
 .logout {
  position:absolute;
  top:18px;
  right:22px;
- background:#fff;
- color:#155b43;
- border:0;
+ background:#FFF8F1;
+ color:#805237;
+ border:1px solid #E8C5A9;
  border-radius:7px;
  padding:8px 15px;
  font-weight:700;
@@ -132,10 +141,13 @@ header {
 }
 
 .logout:hover {
- background:#e8f3ed;
+ background:#fff;
 }
 
-main {padding:16px}
+/* NỘI DUNG */
+main {
+ padding:16px;
+}
 
 h2 {
  font-size:1.15rem;
@@ -150,7 +162,8 @@ h2 {
  margin-bottom:10px;
 }
 
-button,input {
+button,
+input {
  font:inherit;
  color:var(--t);
  background:var(--s);
@@ -159,7 +172,9 @@ button,input {
  padding:5px 10px;
 }
 
-button {cursor:pointer}
+button {
+ cursor:pointer;
+}
 
 #col button {
  background:#e4eaf0;
@@ -173,6 +188,7 @@ button {cursor:pointer}
  border-color:#245f91;
 }
 
+/* BẢNG ĐIỂM */
 .wrap {
  overflow-x:auto;
  background:var(--s);
@@ -187,7 +203,8 @@ table {
  font-size:14px;
 }
 
-th,td {
+th,
+td {
  border:1px solid var(--l);
  padding:7px;
  text-align:left;
@@ -204,14 +221,19 @@ td input {
  padding:4px 6px;
 }
 
-.name {min-width:160px}
+/* TÊN HỌC SINH */
+.name {
+ min-width:160px;
+}
 
 .name div {
  font-size:15.5px;
  font-weight:700;
 }
 
-.cong,.tru {
+/* NÚT CỘNG TRỪ */
+.cong,
+.tru {
  border:0;
  color:#fff;
  font-size:16px;
@@ -224,9 +246,28 @@ td input {
  line-height:28px;
 }
 
-.cong {background:#1668dc}
-.tru {background:#d92d20}
+.cong {
+ background:#1668dc;
+}
 
+.tru {
+ background:#d92d20;
+}
+
+/* ĐIỂM SỐ XANH LÁ PASTEL */
+.score {
+ display:block;
+ text-align:center;
+ font-weight:800;
+ font-size:14px;
+ margin-top:5px;
+ color:#397B58;
+ background:#E1F1E5;
+ border-radius:5px;
+ padding:3px 5px;
+}
+
+/* NÚT LƯU HỌC SINH */
 .go {
  background:#1668dc;
  border-color:#1668dc;
@@ -235,24 +276,30 @@ td input {
  padding:6px 16px;
 }
 
-small,#st {color:var(--m)}
-
-.score {
- display:block;
- text-align:center;
- font-weight:700;
- font-size:13px;
- margin-top:4px;
- color:var(--b);
+small,
+#st {
+ color:var(--m);
 }
 
+/* GIAO DIỆN ĐIỆN THOẠI */
 @media(max-width:600px) {
 
- header {padding:13px}
+ header {
+  padding:13px;
+ }
 
- .header-title h1 {font-size:20px}
+ .header-title {
+  padding-top:30px;
+  margin-bottom:15px;
+ }
 
- .header-title p {font-size:12px}
+ .header-title h1 {
+  font-size:20px;
+ }
+
+ .header-title p {
+  font-size:12px;
+ }
 
  .logout {
   top:12px;
@@ -261,9 +308,12 @@ small,#st {color:var(--m)}
   padding:6px 9px;
  }
 
- .header-title {padding-top:30px}
-
  .class-buttons button {
+  padding:6px 10px;
+  font-size:13px;
+ }
+
+ .semester-buttons button {
   padding:6px 10px;
   font-size:13px;
  }
@@ -755,6 +805,7 @@ $('copy').onclick=()=>{
 
 };
 
+// CẤU HÌNH SUPABASE
 const SUPABASE_URL='https://cusayptxnvktnovagbrq.supabase.co';
 
 const SUPABASE_KEY='sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
