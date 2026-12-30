@@ -2,25 +2,32 @@
 <style>
 :root {
   color-scheme: light;
+
   --bg: #f8f7f3;
   --s: #ffffff;
   --t: #26352d;
   --m: #718078;
   --l: #e7e5dc;
 
-  /* Màu chủ đạo */
+  /* HEADER CAM PASTEL */
   --b: #F2B98F;
-  --class: #D99162;
+
+  /* NÚT LỚP XANH DƯƠNG PASTEL */
+  --class: #A9C8E8;
+
+  /* NÚT HỌC KÌ VÀNG KEM */
   --semester: #F8D9A8;
 
-  /* Màu điểm */
+  /* ĐIỂM SỐ XANH LÁ PASTEL */
   --score-bg: #E1F1E5;
   --score-text: #397B58;
 }
 
+/* CHẾ ĐỘ TỐI */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
+
     --bg: #171b18;
     --s: #222a25;
     --t: #edf2ed;
@@ -28,7 +35,7 @@
     --l: #39443d;
 
     --b: #B97850;
-    --class: #A96843;
+    --class: #719BC5;
     --semester: #D5AD76;
 
     --score-bg: #294536;
@@ -51,31 +58,33 @@ body {
 /* HEADER */
 header {
   background: var(--b);
-  color: #573B2D;
+  color: #354F38;
   padding: 16px 22px 14px;
   position: relative;
 }
 
-/* TIÊU ĐỀ */
+/* TIÊU ĐỀ CHÍNH */
 .header-title {
   text-align: center;
   margin-bottom: 18px;
-  color: #573B2D;
 }
 
+/* SỔ ĐIỂM THƯỜNG XUYÊN - XANH RÊU ĐẬM */
 .header-title h1 {
   margin: 0;
   font-size: 25px;
   font-weight: 800;
   letter-spacing: 1px;
+  color: #354F38;
 }
 
+/* TÊN TRƯỜNG - XANH RÊU NHẠT */
 .header-title p {
   margin: 3px 0 0;
   font-size: 14px;
   font-weight: 600;
   letter-spacing: .5px;
-  color: #765441;
+  color: #718B70;
 }
 
 /* KHU VỰC NÚT LỚP VÀ HỌC KÌ */
@@ -94,26 +103,26 @@ header {
   align-items: center;
 }
 
-/* NÚT CHỌN LỚP */
+/* NÚT CÁC LỚP */
 .class-buttons button {
   background: var(--class);
-  color: #ffffff;
-  border: 1px solid rgba(255,255,255,.4);
+  color: #294B6D;
+  border: 1px solid #91B6DC;
   border-radius: 7px;
   padding: 7px 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: .2s;
+  transition: background .2s ease;
 }
 
 .class-buttons button:hover {
-  filter: brightness(1.08);
+  background: #91B6DC;
 }
 
 .class-buttons button[aria-pressed="true"] {
-  background: #ffffff;
-  color: #805237;
-  border-color: #ffffff;
+  background: #E5F0FA;
+  color: #315B83;
+  border-color: #FFFFFF;
   font-weight: 800;
 }
 
@@ -126,7 +135,7 @@ header {
   padding: 6px 13px;
   font-weight: 700;
   cursor: pointer;
-  transition: .2s;
+  transition: background .2s ease;
 }
 
 .semester-buttons button:hover {
@@ -134,9 +143,9 @@ header {
 }
 
 .semester-buttons button[aria-pressed="true"] {
-  background: #fff3c9;
+  background: #FFF3C9;
   color: #60420A;
-  border: 2px solid #ffffff;
+  border: 2px solid #FFFFFF;
 }
 
 /* NÚT ĐĂNG XUẤT */
@@ -151,11 +160,11 @@ header {
   padding: 8px 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: .2s;
+  transition: background .2s ease;
 }
 
 .logout:hover {
-  background: #ffffff;
+  background: #FFFFFF;
 }
 
 /* NỘI DUNG CHÍNH */
@@ -168,7 +177,7 @@ h2 {
   margin-bottom: 10px;
 }
 
-/* CÁC NÚT VÀ Ô NHẬP */
+/* NÚT VÀ Ô NHẬP */
 button,
 input {
   font: inherit;
@@ -185,16 +194,16 @@ button {
 
 /* NÚT CHỌN TX */
 #col button {
-  background: #e4eaf0;
-  color: #34495e;
-  border: 1px solid #cbd5df;
+  background: #E4EAF0;
+  color: #34495E;
+  border: 1px solid #CBD5DF;
   border-radius: 6px;
 }
 
 #col button[aria-pressed="true"] {
-  background: #dceaf7;
-  color: #245f91;
-  border-color: #245f91;
+  background: #DCEAF7;
+  color: #245F91;
+  border-color: #245F91;
   font-weight: 800;
 }
 
@@ -224,6 +233,7 @@ th {
   font-weight: 700;
 }
 
+/* TÊN HỌC SINH */
 .name {
   min-width: 160px;
 }
@@ -237,7 +247,7 @@ th {
 .cong,
 .tru {
   border: 0;
-  color: #ffffff;
+  color: #FFFFFF;
   font-size: 16px;
   font-weight: 800;
   width: 32px;
@@ -249,22 +259,22 @@ th {
 }
 
 .cong {
-  background: #1668dc;
+  background: #1668DC;
 }
 
 .tru {
-  background: #d92d20;
+  background: #D92D20;
 }
 
 .cong:hover {
-  background: #1256b8;
+  background: #1256B8;
 }
 
 .tru:hover {
-  background: #b42318;
+  background: #B42318;
 }
 
-/* ĐIỂM SỐ XANH LÁ PASTEL */
+/* ĐIỂM SỐ */
 .score {
   display: block;
   text-align: center;
@@ -279,16 +289,16 @@ th {
 
 /* NÚT LƯU HỌC SINH */
 .go {
-  background: #1668dc;
-  color: #ffffff;
-  border-color: #1668dc;
+  background: #1668DC;
+  color: #FFFFFF;
+  border-color: #1668DC;
   border-radius: 6px;
   padding: 6px 16px;
   font-weight: 700;
 }
 
 .go:hover {
-  background: #1256b8;
+  background: #1256B8;
 }
 
 /* CHỮ PHỤ VÀ TRẠNG THÁI */
