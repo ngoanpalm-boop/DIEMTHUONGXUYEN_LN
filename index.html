@@ -5,6 +5,7 @@
 <meta name="claude:search" content="Sổ điểm thường xuyên cho nhiều lớp và hai học kì. Giáo viên nhập danh sách học sinh, điểm bài làm và gạch phát biểu, trang tự tính điểm. Giao diện màu bảng xanh.">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
 <style>
 :root{color-scheme:light;--bg:#f3f6f4;--s:#fff;--t:#16241f;--m:#5a6b64;--l:#d3ddd8;--b:#1f5c46;--bt:#fff;--a:#f2c94c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a16;--s:#18251f;--t:#e6efea;--m:#9db0a7;--l:#2e4038;--b:#2b7a5d}}
@@ -27,6 +28,7 @@ td input{width:100%;min-width:56px;padding:4px 6px}th,td{border:1px solid var(--
 <div class="wrap"><table><thead><tr><th>STT</th><th>Mã HS</th><th>Họ và tên</th><th>TX1</th><th>TX2</th><th>TX3</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 <p><small>Mỗi cột TX = tổng điểm các bài làm + số gạch phát biểu × 0,2 (tối đa 10). Ô bài làm nhập nhiều điểm, cách nhau bằng dấu cộng hoặc khoảng trắng, ví dụ: 3,5 + 4</small></p>
 <h2>Nhập thông tin học sinh</h2>
+<p class="row"><label for="img">Đọc từ ảnh danh sách lớp:</label><input type="file" id="img" accept="image/*"><span id="ocr" role="status"></span></p>
 <div class="wrap"><table style="min-width:420px"><thead><tr><th>STT</th><th>Mã HS</th><th>Họ và tên</th></tr></thead><tbody id="nb"></tbody></table></div>
 <p class="row"><button id="more">Thêm dòng</button><button id="addb" class="go">Lưu học sinh vào lớp đang chọn</button></p>
 </main>
@@ -80,9 +82,30 @@ $('addb').onclick=()=>{const L=data[c];if(!L)return;
  const rows=[...nb.rows].map(r=>[...r.querySelectorAll('input')].map(x=>x.value.trim())).filter(p=>p[1]);
  if(!rows.length){say('Hãy nhập họ tên học sinh');return}
  rows.forEach(p=>L.push(fix({ma:p[0],n:p[1],k:blank()})));reset();draw();save()};
+function parseLine(line){
+ const t=line.normalize('NFC').replace(/[|\[\]{}()_=:;,.—–"'*]+/g,' ').trim().split(/\s+/);
+ if(/họ và tên|danh sách|trường|giáo viên|cộng ho|độc lập|năm học|mã h/i.test(t.join(' ')))return null;
+ let ma='',name=[];
+ for(const w of t){
+  if(/^[A-Z]{0,4}\d{5,}$/i.test(w)){if(!ma)ma=w;if(name.length)break;continue}
+  if(/^\p{Lu}\p{L}*$/u.test(w))name.push(w);
+  else if(name.length>1)break;else name=[]}
+ const n=name.length;
+ if(n>2&&(name[n-1]==='Nữ'||(name[n-1]==='Nam'&&name[n-2]==='Nam')))name.pop();
+ return name.length>1?[ma,name.join(' ')]:null}
+$('img').onchange=async()=>{const f=$('img').files[0];if(!f)return;const note=$('ocr');let w;
+ try{if(!window.Tesseract)throw 0;note.textContent='Đang đọc ảnh, lần đầu có thể mất khoảng một phút…';
+  w=await Tesseract.createWorker('vie');const{data:r}=await w.recognize(f);
+  const found=r.text.split('\n').map(parseLine).filter(Boolean);
+  if(!found.length){note.textContent='Không đọc được tên nào. Hãy dùng ảnh rõ, thẳng và cắt sát bảng.';return}
+  const kept=[...nb.rows].map(tr=>[...tr.querySelectorAll('input')].map(e=>e.value)).filter(p=>p[0]||p[1]);
+  nb.replaceChildren();[...kept,...found].forEach(p=>{addRow();nb.rows[nb.rows.length-1].querySelectorAll('input').forEach((e,i)=>e.value=p[i])});
+  note.textContent='Đã điền '+found.length+' học sinh. Hãy kiểm tra lại dấu và mã trước khi bấm Lưu.'}
+ catch(e){note.textContent='Không đọc được ảnh. Kiểm tra mạng rồi chọn lại.'}
+ finally{if(w)w.terminate();$('img').value=''}};
 $('copy').onclick=()=>{const L=data[c];if(!L)return;const t=['STT\tMã HS\tHọ và tên\tTX1\tTX2\tTX3',...L.map((s,i)=>[i+1,s.ma||'',s.n,...s.k[k].slice(0,3).map(x=>col(x)==null?'':fmt(col(x)))].join('\t'))].join('\n');
  navigator.clipboard.writeText(t).then(()=>say('Đã sao chép bảng'),()=>say('Trình duyệt không cho sao chép'))};
-// DÁN 2 THÔNG TIN SUPABASE CỦA BẠN VÀO GIỮA DẤU NHÁY
+// THÔNG TIN SUPABASE
 const SUPABASE_URL='https://cusayptxnvktnovagbrq.supabase.co';
 const SUPABASE_KEY='sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
 const main=document.querySelector('main'),head=document.querySelector('header');
