@@ -42,6 +42,12 @@ small,#st{color:var(--m)}
 #wipe{background:#dc2626;border-color:#dc2626;color:#fff}
 input[type=file]{border-radius:16px;max-width:100%}
 input::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:999px;background:#eaf7ee;color:#34491f;padding:5px 12px;margin-right:8px}
+header{position:relative;padding-top:60px}
+header details{position:absolute;top:12px;left:12px;z-index:5;margin:0!important;text-align:left;max-width:calc(100% - 24px)}
+header summary{display:inline-block;list-style:none;background:#fff;border:2px solid #e6ece5;border-radius:999px;padding:5px 14px;font-size:13px}
+header summary::-webkit-details-marker{display:none}
+header summary::before{content:"🔒 "}
+header details .row{flex-direction:column;align-items:stretch;justify-content:flex-start;background:#fff;padding:12px;border-radius:18px;box-shadow:0 10px 30px #22312a33;width:290px;max-width:100%}
 </style></head><body>
 <header><h1>Sổ điểm thường xuyên</h1><p class="truong">Trường THPT Lâm Nghiệp – Đồng Nai</p><div class="row" id="cls"></div><div class="row" id="sem" style="margin:0"></div></header>
 <main>
