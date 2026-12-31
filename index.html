@@ -133,15 +133,32 @@ $('copy').onclick=async()=>{const L=data[c];if(!L)return;const name=c+' HK'+(k+1
 const SUPABASE_URL='https://cusayptxnvktnovagbrq.supabase.co';
 const SUPABASE_KEY='sb_publishable_2RV0jILJc-XELpMVvK2m4A_Tzv7mlP9';
 const main=document.querySelector('main'),head=document.querySelector('header');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 (async()=>{tabs();main.hidden=true;
  const box=el('div',{style:'padding:16px;max-width:420px;margin:auto'});main.before(box);
- if(!window.supabase){box.textContent='Không tải được thư viện. Hãy mở lại trang.';return}
+ if(!window.supabase){box.textContent='Không tải được thư viện. Hãy mở lại khi có mạng.';return}
  const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- const start=()=>{box.remove();main.hidden=false;
-  head.append(el('button',{textContent:'Đăng xuất',style:'margin-top:8px',onclick:async()=>{await sb.auth.signOut();location.reload()}}));
-  db={get:async lop=>{const{data:r,error}=await sb.from('so_diem').select('students').eq('lop',lop).maybeSingle();if(error)throw error;return r?r.students:[]},
-   set:async(lop,students)=>{const{error}=await sb.from('so_diem').upsert({lop,students},{onConflict:'user_id,lop'});if(error)throw error}};
-  load(c)};
+ const read=l=>JSON.parse(localStorage.getItem('sdo-'+l)||'null');
+ const write=(l,s,dirty)=>localStorage.setItem('sdo-'+l,JSON.stringify({s,dirty,t:Date.now()+Math.random()}));
+ const push=async l=>{const before=localStorage.getItem('sdo-'+l),v=read(l);if(!v||!v.dirty)return true;
+  const{error}=await sb.from('so_diem').upsert({lop:l,students:v.s},{onConflict:'user_id,lop'});
+  if(error)return false;if(localStorage.getItem('sdo-'+l)===before)write(l,v.s,false);return true};
+ const sync=async()=>{let ok=true;for(const l of CL)if(!await push(l))ok=false;return ok};
+ const offMsg='Đã lưu trên máy, sẽ đồng bộ khi có mạng';
+ const start=()=>{box.remove();main.hidden=false;localStorage.setItem('sdo-ok','1');
+  head.append(el('button',{textContent:'Đăng xuất',style:'margin-top:8px',onclick:async()=>{
+   if(!navigator.onLine||!await sync()){say('Còn điểm chưa đồng bộ hoặc đang mất mạng, chưa thể đăng xuất');return}
+   await sb.auth.signOut();[...CL,'ok'].forEach(l=>localStorage.removeItem('sdo-'+l));location.reload()}}));
+  db={get:async lop=>{const v=read(lop);
+    if(v&&v.dirty){push(lop);return v.s}
+    const{data:r,error}=await sb.from('so_diem').select('students').eq('lop',lop).maybeSingle();
+    if(error){if(v){setTimeout(()=>say('Đang dùng dữ liệu lưu trên máy'));return v.s}throw error}
+    const s=r?r.students:[];write(lop,s,false);return s},
+   set:async(lop,students)=>{write(lop,students,true);if(!await push(lop))setTimeout(()=>say(offMsg))}};
+  load(c);sync()};
+ addEventListener('online',async()=>{if(db)say(await sync()?'Đã đồng bộ':'Chưa đồng bộ được. Hãy tải lại trang và đăng nhập')});
+ addEventListener('offline',()=>say('Đang mất mạng, điểm sẽ lưu trên máy'));
+ if(!navigator.onLine&&localStorage.getItem('sdo-ok'))return start();
  const{data:{session}}=await sb.auth.getSession();if(session)return start();
  const em=el('input',{type:'email',placeholder:'Email'}),pw=el('input',{type:'password',placeholder:'Mật khẩu'}),msg=el('p');
  const go=async()=>{msg.textContent='Đang đăng nhập…';const{error}=await sb.auth.signInWithPassword({email:em.value.trim(),password:pw.value});
