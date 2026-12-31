@@ -38,6 +38,7 @@ small,#st{color:var(--m)}
 .cong{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
 .tru{background:linear-gradient(135deg,#fb7185,#dc2626)}
 .go,#copy{background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-color:transparent;color:#fff}
+#wipe{background:#dc2626;border-color:#dc2626;color:#fff}
 input[type=file]{border-radius:16px;max-width:100%}
 input::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:999px;background:#eaf7ee;color:#34491f;padding:5px 12px;margin-right:8px}
 </style></head><body>
@@ -46,6 +47,7 @@ input::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:
 <div class="row">Nút + cộng vào cột: <span class="row" id="col" style="margin:0"></span></div>
 <div class="row"><input id="q" placeholder="Tìm học sinh"><button id="copy">Tải file Excel</button><span id="st" role="status">Đang tải…</span></div>
 <div class="wrap"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>TX1</th><th>TX2</th><th>TX3</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="row"><button id="wipe">Xoá cả danh sách lớp đang chọn</button></p>
 <p><small>Mỗi cột TX = tổng điểm các bài làm + số gạch phát biểu × 0,2 (tối đa 10). Ví dụ ô bài làm: 3,5 + 4</small></p>
 <h2>Nhập thông tin học sinh</h2>
 <p class="row"><label for="img">Đọc từ ảnh danh sách lớp:</label><input type="file" id="img" accept="image/*"><span id="ocr" role="status"></span></p>
@@ -83,6 +85,9 @@ function draw(){const L=data[c],q=$('q').value.toLowerCase();if(!L)return;
 function tabs(){const mk=(box,names,cur,pick)=>$(box).replaceChildren(...names.map((n,i)=>el('button',{textContent:n,ariaPressed:String(i===cur),onclick:()=>{pick(i);armed=null;tabs();load(c)}})));
  mk('cls',CL,CL.indexOf(c),i=>c=CL[i]);mk('sem',['Học kì 1','Học kì 2'],k,i=>k=i);mk('col',['TX1','TX2','TX3'],tx,i=>tx=i)}
 $('q').oninput=draw;
+$('wipe').onclick=()=>{const L=data[c];if(!L||!L.length){say('Lớp đang chọn chưa có học sinh');return}
+ if(!confirm('Xoá toàn bộ '+L.length+' học sinh lớp '+c+'? Điểm của CẢ HAI học kì sẽ mất.'))return;
+ data[c]=[];armed=null;draw();save()};
 const nb=$('nb');
 function addRow(v=''){const tr=el('tr'),e=el('input',{value:v,ariaLabel:'Họ và tên'});
  e.onpaste=ev=>{const t=ev.clipboardData.getData('text').replace(/\r/g,'').replace(/\n+$/,'');if(!/[\t\n]/.test(t))return;ev.preventDefault();
@@ -195,7 +200,3 @@ inp.onchange=async()=>{const f=inp.files[0];if(!f||!db)return;note.textContent='
  inp.value=''};
 })();
 </script></body></html>
-$('tb').closest('.wrap').after(el('p',{className:'row'},el('button',{textContent:'Xoá cả danh sách lớp đang chọn',style:'background:#dc2626;border-color:#dc2626;color:#fff',onclick:()=>{
- const L=data[c];if(!L||!L.length){say('Lớp đang chọn chưa có học sinh');return}
- if(!confirm('Xoá toàn bộ '+L.length+' học sinh lớp '+c+'? Điểm của CẢ HAI học kì sẽ mất và không khôi phục được.'))return;
- data[c]=[];armed=null;draw();save()}})));
