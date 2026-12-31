@@ -195,3 +195,7 @@ inp.onchange=async()=>{const f=inp.files[0];if(!f||!db)return;note.textContent='
  inp.value=''};
 })();
 </script></body></html>
+$('tb').closest('.wrap').after(el('p',{className:'row'},el('button',{textContent:'Xoá cả danh sách lớp đang chọn',style:'background:#dc2626;border-color:#dc2626;color:#fff',onclick:()=>{
+ const L=data[c];if(!L||!L.length){say('Lớp đang chọn chưa có học sinh');return}
+ if(!confirm('Xoá toàn bộ '+L.length+' học sinh lớp '+c+'? Điểm của CẢ HAI học kì sẽ mất và không khôi phục được.'))return;
+ data[c]=[];armed=null;draw();save()}})));
