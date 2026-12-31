@@ -132,4 +132,24 @@ const main=document.querySelector('main'),head=document.querySelector('header');
   if(error)msg.textContent='Đăng nhập không được: '+error.message;else start()};
  pw.onkeydown=e=>{if(e.key==='Enter')go()};
  box.append(el('div',{className:'row'},em,pw,el('button',{textContent:'Đăng nhập',onclick:go})),msg)})();
+(()=>{
+const key=v=>String(v).normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+const inp=el('input',{type:'file',accept:'.xlsx'}),note=el('p',{style:'white-space:pre-line'});
+main.prepend(el('div',{className:'row'},el('b',{textContent:'Nhập điểm TX3 học kì 1 từ Excel:'}),inp),note);
+inp.onchange=async()=>{const f=inp.files[0];if(!f||!db)return;note.textContent='Đang nhập…';const out=[];
+ try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());
+  for(const n of ['10A3','10A5','10A8']){const ws=wb.getWorksheet(n);if(!ws)continue;
+   const L=data[n]||await db.get(n),isNew=!L.length,used=new Set(),miss=[];let done=0;
+   for(let r=4;r<=ws.rowCount;r++){const name=ws.getCell(r,3).value;if(!name)continue;
+    let s=L.find(x=>!used.has(x)&&key(x.n)===key(name));
+    if(isNew){s={n:String(name).trim(),k:blank()};L.push(s)}
+    if(!s){miss.push(name);continue}
+    used.add(s);const x=ws.getCell(r,9).value,v=x&&typeof x==='object'?x.result:x;
+    if(typeof v==='number'){s.k[0][2].d=String(v).replace('.',',');done++}}
+   await db.set(n,L);data[n]=L;
+   out.push(n+': đã nhập '+done+' điểm'+(miss.length?', không tìm thấy trên web: '+miss.join(', '):''))}
+  note.textContent=out.join('\n')||'File không có trang 10A3, 10A5, 10A8.';draw()}
+ catch(e){note.textContent=[...out,'Có lỗi khi nhập. Hãy tải lại trang rồi chọn lại file.'].join('\n')}
+ inp.value=''};
+})();
 </script></body></html>
