@@ -14,6 +14,7 @@ header{margin:14px;padding:24px 16px 16px;text-align:center;border-radius:28px;b
 header h1{margin:0;color:#34491f;font-weight:900;font-size:clamp(1.6rem,5vw,2.6rem);text-transform:uppercase}
 .truong{color:#6f8a45;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin:4px 0 14px}
 header .row{justify-content:center}
+summary{cursor:pointer;font-weight:700;color:#34491f}
 main{padding:4px 14px 30px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 main>.row,main>p.row{background:#ffffffb3;padding:10px 14px;border-radius:20px}
@@ -151,6 +152,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
  const sync=async()=>{let ok=true;for(const l of CL)if(!await push(l))ok=false;return ok};
  const offMsg='Đã lưu trên máy, sẽ đồng bộ khi có mạng';
  const start=()=>{box.remove();main.hidden=false;localStorage.setItem('sdo-ok','1');
+  const np=el('input',{type:'password',placeholder:'Mật khẩu mới (ít nhất 8 kí tự)'}),np2=el('input',{type:'password',placeholder:'Nhập lại mật khẩu mới'}),pm=el('span');
+  head.append(el('details',{style:'margin-top:10px'},el('summary',{textContent:'Đổi mật khẩu'}),el('div',{className:'row',style:'margin-top:8px'},np,np2,el('button',{textContent:'Lưu mật khẩu',onclick:async()=>{
+   if(np.value.length<8){pm.textContent='Mật khẩu cần ít nhất 8 kí tự';return}
+   if(np.value!==np2.value){pm.textContent='Hai ô chưa giống nhau';return}
+   const{error}=await sb.auth.updateUser({password:np.value});
+   if(error){pm.textContent='Chưa đổi được: '+error.message;return}
+   np.value=np2.value='';pm.textContent='Đã đổi mật khẩu'}}),pm)));
   head.append(el('button',{textContent:'Đăng xuất',style:'margin-top:8px',onclick:async()=>{
    if(!navigator.onLine||!await sync()){say('Còn điểm chưa đồng bộ hoặc đang mất mạng, chưa thể đăng xuất');return}
    await sb.auth.signOut();[...CL,'ok'].forEach(l=>localStorage.removeItem('sdo-'+l));location.reload()}}));
