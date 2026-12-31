@@ -213,4 +213,28 @@ inp.onchange=async()=>{const f=inp.files[0];if(!f||!db)return;note.textContent='
  catch(e){note.textContent=[...out,'Có lỗi khi nhập. Hãy tải lại trang rồi chọn lại file.'].join('\n')}
  inp.value=''};
 })();
+(()=>{
+const inp=el('input',{placeholder:'Tên lớp mới, ví dụ 12A1',maxLength:10});
+const ready=()=>{if(!db)say('Hãy đăng nhập trước');return !!db};
+const show=n=>{c=n;armed=null;tabs();load(c)};
+const flush=()=>[...CL,'_lop'].forEach(n=>{const v=JSON.parse(localStorage.getItem('sdo-'+n)||'null');if(v&&v.dirty)db.get(n)});
+const add=async()=>{if(!ready())return;const n=inp.value.replace(/\s+/g,'').toUpperCase();
+ if(!/^[0-9A-Z]{2,10}$/.test(n)){say('Tên lớp gồm 2–10 chữ không dấu hoặc số');return}
+ if(CL.includes(n)){say('Lớp '+n+' đã có');return}
+ CL.push(n);CL.sort((a,b)=>a.localeCompare(b,'vi',{numeric:true}));inp.value='';show(n);await db.set('_lop',[...CL])};
+const remove=async()=>{if(!ready())return;const n=c;
+ if(CL.length<2){say('Cần giữ lại ít nhất một lớp');return}
+ if(!confirm('Xoá lớp '+n+' cùng toàn bộ học sinh và điểm của CẢ HAI học kì?'))return;
+ if(timers[n])clearTimeout(timers[n].h);
+ CL.splice(CL.indexOf(n),1);data[n]=[];show(CL[0]);
+ await db.set(n,[]);await db.set('_lop',[...CL]);delete data[n]};
+inp.onkeydown=e=>{if(e.key==='Enter')add()};
+$('cls').after(el('div',{className:'row'},inp,el('button',{textContent:'Thêm lớp',onclick:add}),
+ el('button',{textContent:'Xoá lớp đang chọn',style:'color:#dc2626',onclick:remove})));
+const wait=setInterval(async()=>{if(!db)return;clearInterval(wait);
+ try{const list=await db.get('_lop');if(list.length){CL.splice(0,CL.length,...list);show(CL.includes(c)?c:CL[0])}flush()}
+ catch(e){say('Chưa tải được danh sách lớp')}},300);
+addEventListener('online',()=>{if(db)flush()});
+})();
 </script></body></html>
+
